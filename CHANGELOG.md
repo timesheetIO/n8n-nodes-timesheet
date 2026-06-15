@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-06-15
+
+### Changed
+- Releases are now built and published from the public `timesheetIO/n8n-nodes-timesheet` repository instead of the monorepo. Because the build source now matches the package `repository.url`, npm attaches a provenance attestation to each published version.
+
 ## [1.0.1] - 2026-06-15
 
 ### Changed

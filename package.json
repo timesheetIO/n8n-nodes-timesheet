@@ -1,6 +1,6 @@
 {
   "name": "@timesheet/n8n-nodes-timesheet",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "n8n node for timesheet.io time tracking API",
   "keywords": [
     "n8n-community-node-package",

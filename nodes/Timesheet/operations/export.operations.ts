@@ -328,3 +328,145 @@ export async function deleteTemplate(
     id: templateId,
   };
 }
+
+/**
+ * Custom export field response data
+ */
+export interface CustomExportFieldResponseData {
+  id: string;
+  name?: string;
+  customType?: string;
+  customValue?: string;
+  customFormula?: string;
+  scope?: string;
+  defaultPosition?: number;
+  deleted?: boolean;
+  created?: number;
+  lastUpdate?: number;
+}
+
+/**
+ * List custom export fields, optionally filtered by scope
+ */
+export async function getCustomFields(
+  this: IExecuteFunctions,
+  client: TimesheetApiClient,
+  itemIndex: number,
+): Promise<CustomExportFieldResponseData[]> {
+  const scope = this.getNodeParameter('scope', itemIndex, '') as string;
+
+  const response = await client
+    .getClient()
+    .reports.export.listCustomFields(
+      scope === '' ? undefined : (scope as 'TASK' | 'PROJECT' | 'TEAM'),
+    );
+
+  return (response.fields ?? []).map(mapCustomField);
+}
+
+/**
+ * Create a custom export field
+ */
+export async function createCustomField(
+  this: IExecuteFunctions,
+  client: TimesheetApiClient,
+  itemIndex: number,
+): Promise<CustomExportFieldResponseData> {
+  const name = this.getNodeParameter('name', itemIndex) as string;
+  const customType = this.getNodeParameter('customType', itemIndex) as string;
+  const scope = this.getNodeParameter('scope', itemIndex) as string;
+  const additionalFields = this.getNodeParameter('additionalFields', itemIndex, {});
+
+  const field = await client.getClient().reports.export.createCustomField({
+    name,
+    customType,
+    scope,
+    customValue: additionalFields.customValue as string | undefined,
+    customFormula: additionalFields.customFormula as string | undefined,
+    defaultPosition: additionalFields.defaultPosition as number | undefined,
+  });
+
+  return mapCustomField(field);
+}
+
+/**
+ * Get a custom export field by ID
+ */
+export async function getCustomField(
+  this: IExecuteFunctions,
+  client: TimesheetApiClient,
+  itemIndex: number,
+): Promise<CustomExportFieldResponseData> {
+  const fieldId = this.getNodeParameter('fieldId', itemIndex) as string;
+
+  const field = await client.getClient().reports.export.getCustomField(fieldId);
+
+  return mapCustomField(field);
+}
+
+/**
+ * Update a custom export field
+ */
+export async function updateCustomField(
+  this: IExecuteFunctions,
+  client: TimesheetApiClient,
+  itemIndex: number,
+): Promise<CustomExportFieldResponseData> {
+  const fieldId = this.getNodeParameter('fieldId', itemIndex) as string;
+  const updateFields = this.getNodeParameter('updateFields', itemIndex, {});
+
+  const field = await client.getClient().reports.export.updateCustomField(fieldId, {
+    name: updateFields.name as string | undefined,
+    customValue: updateFields.customValue as string | undefined,
+    customFormula: updateFields.customFormula as string | undefined,
+    defaultPosition: updateFields.defaultPosition as number | undefined,
+  });
+
+  return mapCustomField(field);
+}
+
+/**
+ * Delete a custom export field
+ */
+export async function deleteCustomField(
+  this: IExecuteFunctions,
+  client: TimesheetApiClient,
+  itemIndex: number,
+): Promise<IDataObject> {
+  const fieldId = this.getNodeParameter('fieldId', itemIndex) as string;
+
+  await client.getClient().reports.export.deleteCustomField(fieldId);
+
+  return {
+    success: true,
+    id: fieldId,
+  };
+}
+
+interface RawCustomField {
+  id: string;
+  name?: string;
+  customType?: string;
+  customValue?: string;
+  customFormula?: string;
+  scope?: string;
+  defaultPosition?: number;
+  deleted?: boolean;
+  created?: number;
+  lastUpdate?: number;
+}
+
+function mapCustomField(field: RawCustomField): CustomExportFieldResponseData {
+  return {
+    id: field.id,
+    name: field.name,
+    customType: field.customType,
+    customValue: field.customValue,
+    customFormula: field.customFormula,
+    scope: field.scope,
+    defaultPosition: field.defaultPosition,
+    deleted: field.deleted,
+    created: field.created,
+    lastUpdate: field.lastUpdate,
+  };
+}

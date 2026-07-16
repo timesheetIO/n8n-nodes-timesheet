@@ -37,10 +37,34 @@ export const taskOperations: INodeProperties[] = [
         action: 'Get many tasks',
       },
       {
+        name: 'Get Statistics',
+        value: 'statistics',
+        description: 'Get aggregated statistics for time entries',
+        action: 'Get task statistics',
+      },
+      {
+        name: 'Print',
+        value: 'print',
+        description: 'Generate a printable PDF work record for a task',
+        action: 'Print a task',
+      },
+      {
         name: 'Update',
         value: 'update',
         description: 'Update a time entry',
         action: 'Update a task',
+      },
+      {
+        name: 'Update Status',
+        value: 'updateStatus',
+        description: 'Update the paid, billed, or billable status of a task',
+        action: 'Update task status',
+      },
+      {
+        name: 'Update Times',
+        value: 'updateTimes',
+        description: 'Update the start and end times of a task',
+        action: 'Update task times',
       },
     ],
     default: 'getMany',
@@ -48,6 +72,173 @@ export const taskOperations: INodeProperties[] = [
 ];
 
 export const taskFields: INodeProperties[] = [
+  // ----------------------------------
+  //   task:print / updateStatus / updateTimes
+  // ----------------------------------
+  {
+    displayName: 'Task ID',
+    name: 'taskId',
+    type: 'string',
+    default: '',
+    required: true,
+    displayOptions: {
+      show: {
+        resource: ['task'],
+        operation: ['print', 'updateStatus', 'updateTimes'],
+      },
+    },
+    description: 'ID of the task',
+  },
+
+  // ----------------------------------
+  //         task:updateTimes
+  // ----------------------------------
+  {
+    displayName: 'Start',
+    name: 'start',
+    type: 'dateTime',
+    default: '',
+    required: true,
+    displayOptions: {
+      show: {
+        resource: ['task'],
+        operation: ['updateTimes'],
+      },
+    },
+    description: 'New start date and time of the task',
+  },
+  {
+    displayName: 'End',
+    name: 'end',
+    type: 'dateTime',
+    default: '',
+    required: true,
+    displayOptions: {
+      show: {
+        resource: ['task'],
+        operation: ['updateTimes'],
+      },
+    },
+    description: 'New end date and time of the task',
+  },
+
+  // ----------------------------------
+  //         task:updateStatus
+  // ----------------------------------
+  {
+    displayName: 'Status Fields',
+    name: 'statusFields',
+    type: 'collection',
+    placeholder: 'Add Field',
+    default: {},
+    displayOptions: {
+      show: {
+        resource: ['task'],
+        operation: ['updateStatus'],
+      },
+    },
+    options: [
+      {
+        displayName: 'Billed',
+        name: 'billed',
+        type: 'boolean',
+        default: false,
+        description: 'Whether to mark the task as billed',
+      },
+      {
+        displayName: 'Not Billable',
+        name: 'notBillable',
+        type: 'boolean',
+        default: false,
+        description: 'Whether to mark the task as not billable',
+      },
+      {
+        displayName: 'Not Billed',
+        name: 'notBilled',
+        type: 'boolean',
+        default: false,
+        description: 'Whether to mark the task as not billed',
+      },
+      {
+        displayName: 'Paid',
+        name: 'paid',
+        type: 'boolean',
+        default: false,
+        description: 'Whether to mark the task as paid',
+      },
+      {
+        displayName: 'Status',
+        name: 'status',
+        type: 'number',
+        default: 0,
+        description: 'Numeric status code of the task',
+      },
+      {
+        displayName: 'Unpaid',
+        name: 'unpaid',
+        type: 'boolean',
+        default: false,
+        description: 'Whether to mark the task as unpaid',
+      },
+    ],
+  },
+
+  // ----------------------------------
+  //         task:statistics
+  // ----------------------------------
+  {
+    displayName: 'Filters',
+    name: 'filters',
+    type: 'collection',
+    placeholder: 'Add Filter',
+    default: {},
+    displayOptions: {
+      show: {
+        resource: ['task'],
+        operation: ['statistics'],
+      },
+    },
+    options: [
+      {
+        displayName: 'End Date',
+        name: 'endDate',
+        type: 'string',
+        default: '',
+        placeholder: 'YYYY-MM-DD',
+        description: 'Only include tasks up to this date',
+      },
+      {
+        displayName: 'Filter',
+        name: 'filter',
+        type: 'string',
+        default: '',
+        description: 'Task filter (e.g. billable, notBillable, paid, unpaid, billed, outstanding)',
+      },
+      {
+        displayName: 'Project ID',
+        name: 'projectId',
+        type: 'string',
+        default: '',
+        description: 'Only include tasks of this project',
+      },
+      {
+        displayName: 'Start Date',
+        name: 'startDate',
+        type: 'string',
+        default: '',
+        placeholder: 'YYYY-MM-DD',
+        description: 'Only include tasks from this date',
+      },
+      {
+        displayName: 'Team ID',
+        name: 'teamId',
+        type: 'string',
+        default: '',
+        description: 'Only include tasks of this team',
+      },
+    ],
+  },
+
   // Common: Task ID field
   {
     displayName: 'Task ID',

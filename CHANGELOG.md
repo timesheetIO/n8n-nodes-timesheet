@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-07-16
+
+### Added
+- **Document resource** (invoices, timesheets, work records) with create, get, update, delete, and get many operations. Core fields are first-class options; the full 100+ field document model is reachable through a `Custom Fields (JSON)` passthrough that is merged into the request payload.
+- **Contract Template resource** (organization-scoped) with create, get, update, delete, and get many operations.
+- **Member management operations** on the Team resource (get member, get many members, add, update, remove, remove invited), the Project resource (get member, get many members, add, update, remove), and the Organization resource (get member, get many members, add, update, remove, remove invited). Permission checks stay server-side: the API returns a clear error when the current user lacks manager/owner/admin rights.
+- **Task operations**: Get Statistics (aggregated duration/salary/expense totals for a filter set), Update Status (paid/billed/billable flags), Update Times, and Print (PDF work record returned as base64).
+- **Expense operations**: Update Status (refunded flag), Upload File (receipt from binary data), and Get File URL.
+- **Note operations**: Upload File (from binary data) and Get File URL.
+- **Export custom fields**: list, create, get, update, and delete custom export fields (text, number, formula; TASK/PROJECT/TEAM scope).
+- **Team operations**: Get Colleagues (across all teams) and Get Member Status (activity status filtered by organization, team, or project).
+- **Project bulk member operations**: Batch Add Members and Update Members (JSON input) and Batch Remove Members (comma-separated IDs).
+
+### Changed
+- Document Get Many now queries `POST /documents/search` instead of the plain list endpoint so every filter (including category) is honored.
+
+### Deliberately not exposed
+- `expense.createWithFile`/`note.createWithFile` (equivalent to create followed by Upload File), organization create/delete (excluded by design since 1.0.0), and the SSE events resource (the Trigger node covers real-time updates).
+
+### Documented
+- The Trigger node's selectable events were verified against the webhook API: the API emits create/update events for task, project, team, todo, tag, and rate plus timer start/stop/pause/resume, and no delete events. The trigger already covers everything the API emits.
+
 ## [1.0.2] - 2026-06-15
 
 ### Changed

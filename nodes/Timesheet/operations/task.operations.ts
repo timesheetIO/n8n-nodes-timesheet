@@ -221,3 +221,124 @@ export async function getManyTasks(
     };
   });
 }
+
+/**
+ * Task statistics response data
+ */
+export interface TaskStatisticsResponseData {
+  duration: number;
+  durationBreak: number;
+  salaryTotal: string;
+  salaryBreak: string;
+  expensesTotal: string;
+  expensesPaid: string;
+  mileage: string;
+}
+
+/**
+ * Printable task work record (PDF) response data
+ */
+export interface TaskPrintResponseData {
+  id: string;
+  data: string;
+  dataType: 'base64';
+  mimeType: string;
+  filename: string;
+}
+
+/**
+ * Get aggregated task statistics for the given filters
+ */
+export async function getTaskStatistics(
+  this: IExecuteFunctions,
+  client: TimesheetApiClient,
+  itemIndex: number,
+): Promise<TaskStatisticsResponseData> {
+  const filters = this.getNodeParameter('filters', itemIndex, {});
+
+  const params = {
+    startDate: filters.startDate as string | undefined,
+    endDate: filters.endDate as string | undefined,
+    projectId: filters.projectId as string | undefined,
+    teamId: filters.teamId as string | undefined,
+    filter: filters.filter as string | undefined,
+  };
+
+  const statistics = await client.getClient().tasks.statistics(params);
+
+  return {
+    duration: statistics.duration,
+    durationBreak: statistics.durationBreak,
+    salaryTotal: statistics.salaryTotal,
+    salaryBreak: statistics.salaryBreak,
+    expensesTotal: statistics.expensesTotal,
+    expensesPaid: statistics.expensesPaid,
+    mileage: statistics.mileage,
+  };
+}
+
+/**
+ * Update a task's status flags (paid, billed, billable)
+ */
+export async function updateTaskStatus(
+  this: IExecuteFunctions,
+  client: TimesheetApiClient,
+  itemIndex: number,
+): Promise<TaskResponseData> {
+  const taskId = this.getNodeParameter('taskId', itemIndex) as string;
+  const statusFields = this.getNodeParameter('statusFields', itemIndex, {}) as IDataObject;
+
+  const task = await client.getClient().tasks.updateStatus({
+    id: taskId,
+    status: statusFields.status as number | undefined,
+    paid: statusFields.paid as boolean | undefined,
+    unpaid: statusFields.unpaid as boolean | undefined,
+    billed: statusFields.billed as boolean | undefined,
+    notBilled: statusFields.notBilled as boolean | undefined,
+    notBillable: statusFields.notBillable as boolean | undefined,
+  });
+
+  return task as unknown as TaskResponseData;
+}
+
+/**
+ * Update a task's start and end times
+ */
+export async function updateTaskTimes(
+  this: IExecuteFunctions,
+  client: TimesheetApiClient,
+  itemIndex: number,
+): Promise<TaskResponseData> {
+  const taskId = this.getNodeParameter('taskId', itemIndex) as string;
+  const start = this.getNodeParameter('start', itemIndex) as string;
+  const end = this.getNodeParameter('end', itemIndex) as string;
+
+  const task = await client.getClient().tasks.updateTimes({
+    id: taskId,
+    start: normalizeDateTime(start) ?? start,
+    end: normalizeDateTime(end) ?? end,
+  });
+
+  return task as unknown as TaskResponseData;
+}
+
+/**
+ * Generate a printable PDF work record for a task
+ */
+export async function printTask(
+  this: IExecuteFunctions,
+  client: TimesheetApiClient,
+  itemIndex: number,
+): Promise<TaskPrintResponseData> {
+  const taskId = this.getNodeParameter('taskId', itemIndex) as string;
+
+  const pdfData = await client.getClient().tasks.print(taskId);
+
+  return {
+    id: taskId,
+    data: Buffer.from(pdfData).toString('base64'),
+    dataType: 'base64',
+    mimeType: 'application/pdf',
+    filename: `task-${taskId}.pdf`,
+  };
+}

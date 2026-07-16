@@ -115,3 +115,204 @@ function mapOrganization(organization: RawOrganization): OrganizationResponseDat
     lastUpdate: organization.lastUpdate,
   };
 }
+
+/**
+ * Organization member response data
+ */
+export interface OrganizationMemberResponseData {
+  id: string;
+  user?: string;
+  email?: string;
+  firstname?: string;
+  lastname?: string;
+  displayName?: string;
+  invited?: boolean;
+  deleted?: boolean;
+  invoicing?: boolean;
+  billing?: boolean;
+  admin?: boolean;
+  hasActiveContract?: boolean;
+  created?: number;
+  lastUpdate?: number;
+}
+
+/**
+ * Get many organization members with pagination
+ */
+export async function getManyOrganizationMembers(
+  this: IExecuteFunctions,
+  client: TimesheetApiClient,
+  itemIndex: number,
+): Promise<OrganizationMemberResponseData[]> {
+  const organizationId = extractId(
+    this.getNodeParameter('organizationId', itemIndex) as IDataObject | string,
+  );
+  const returnAll = this.getNodeParameter('returnAll', itemIndex, false);
+  const limit = returnAll ? undefined : this.getNodeParameter('limit', itemIndex, 50);
+
+  const page = await client.getClient().organizations.listMembers(organizationId, { limit });
+
+  const members = returnAll ? [] : page.items.slice(0, limit);
+
+  if (returnAll) {
+    let currentPage = page;
+    members.push(...currentPage.items);
+
+    while (currentPage.hasNextPage) {
+      currentPage = await currentPage.nextPage();
+      members.push(...currentPage.items);
+    }
+  }
+
+  return members.map(mapOrganizationMember);
+}
+
+/**
+ * Get an organization member by permission ID
+ */
+export async function getOrganizationMember(
+  this: IExecuteFunctions,
+  client: TimesheetApiClient,
+  itemIndex: number,
+): Promise<OrganizationMemberResponseData> {
+  const organizationId = extractId(
+    this.getNodeParameter('organizationId', itemIndex) as IDataObject | string,
+  );
+  const memberId = this.getNodeParameter('memberId', itemIndex) as string;
+
+  const member = await client.getClient().organizations.getMember(organizationId, memberId);
+
+  return mapOrganizationMember(member);
+}
+
+/**
+ * Add (invite) a member to an organization. Requires admin permission.
+ */
+export async function addOrganizationMember(
+  this: IExecuteFunctions,
+  client: TimesheetApiClient,
+  itemIndex: number,
+): Promise<OrganizationMemberResponseData> {
+  const organizationId = extractId(
+    this.getNodeParameter('organizationId', itemIndex) as IDataObject | string,
+  );
+  const email = this.getNodeParameter('email', itemIndex) as string;
+  const additionalFields = this.getNodeParameter('additionalFields', itemIndex, {});
+
+  const createData = {
+    email,
+    firstname: additionalFields.firstname as string | undefined,
+    lastname: additionalFields.lastname as string | undefined,
+    invoicing: additionalFields.invoicing as boolean | undefined,
+    billing: additionalFields.billing as boolean | undefined,
+    admin: additionalFields.admin as boolean | undefined,
+  };
+
+  const member = await client.getClient().organizations.addMember(organizationId, createData);
+
+  return mapOrganizationMember(member);
+}
+
+/**
+ * Update an organization member's permissions. Requires admin permission.
+ */
+export async function updateOrganizationMember(
+  this: IExecuteFunctions,
+  client: TimesheetApiClient,
+  itemIndex: number,
+): Promise<OrganizationMemberResponseData> {
+  const organizationId = extractId(
+    this.getNodeParameter('organizationId', itemIndex) as IDataObject | string,
+  );
+  const memberId = this.getNodeParameter('memberId', itemIndex) as string;
+  const updateFields = this.getNodeParameter('updateFields', itemIndex, {});
+
+  const updateData = {
+    invoicing: updateFields.invoicing as boolean | undefined,
+    billing: updateFields.billing as boolean | undefined,
+    admin: updateFields.admin as boolean | undefined,
+  };
+
+  const member = await client
+    .getClient()
+    .organizations.updateMember(organizationId, memberId, updateData);
+
+  return mapOrganizationMember(member);
+}
+
+/**
+ * Remove a member from an organization. Requires admin permission.
+ */
+export async function removeOrganizationMember(
+  this: IExecuteFunctions,
+  client: TimesheetApiClient,
+  itemIndex: number,
+): Promise<{ success: boolean; id: string }> {
+  const organizationId = extractId(
+    this.getNodeParameter('organizationId', itemIndex) as IDataObject | string,
+  );
+  const memberId = this.getNodeParameter('memberId', itemIndex) as string;
+
+  await client.getClient().organizations.removeMember(organizationId, memberId);
+
+  return {
+    success: true,
+    id: memberId,
+  };
+}
+
+/**
+ * Permanently delete an invited organization member (account not yet
+ * activated). Requires admin permission.
+ */
+export async function removeInvitedOrganizationMember(
+  this: IExecuteFunctions,
+  client: TimesheetApiClient,
+  itemIndex: number,
+): Promise<{ success: boolean; id: string }> {
+  const organizationId = extractId(
+    this.getNodeParameter('organizationId', itemIndex) as IDataObject | string,
+  );
+  const memberId = this.getNodeParameter('memberId', itemIndex) as string;
+
+  await client.getClient().organizations.removeInvitedMember(organizationId, memberId);
+
+  return {
+    success: true,
+    id: memberId,
+  };
+}
+
+interface RawOrganizationMember {
+  id: string;
+  user?: string;
+  email?: string;
+  firstname?: string;
+  lastname?: string;
+  displayName?: string;
+  invited?: boolean;
+  deleted?: boolean;
+  permission?: { invoicing?: boolean; billing?: boolean; admin?: boolean };
+  hasActiveContract?: boolean;
+  created?: number;
+  lastUpdate?: number;
+}
+
+function mapOrganizationMember(member: RawOrganizationMember): OrganizationMemberResponseData {
+  return {
+    id: member.id,
+    user: member.user,
+    email: member.email,
+    firstname: member.firstname,
+    lastname: member.lastname,
+    displayName: member.displayName,
+    invited: member.invited,
+    deleted: member.deleted,
+    invoicing: member.permission?.invoicing,
+    billing: member.permission?.billing,
+    admin: member.permission?.admin,
+    hasActiveContract: member.hasActiveContract,
+    created: member.created,
+    lastUpdate: member.lastUpdate,
+  };
+}

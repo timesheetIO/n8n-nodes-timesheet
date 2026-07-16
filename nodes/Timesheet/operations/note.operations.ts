@@ -154,3 +154,48 @@ function mapNote(note: RawNote): NoteResponseData {
     lastUpdate: note.lastUpdate,
   };
 }
+
+/**
+ * Note file URL response data
+ */
+export interface NoteFileUrlResponseData {
+  id: string;
+  url: string;
+}
+
+/**
+ * Upload a file to an existing note from the item's binary data
+ */
+export async function uploadNoteFile(
+  this: IExecuteFunctions,
+  client: TimesheetApiClient,
+  itemIndex: number,
+): Promise<NoteResponseData> {
+  const noteId = this.getNodeParameter('noteId', itemIndex) as string;
+  const binaryPropertyName = this.getNodeParameter('binaryPropertyName', itemIndex, 'data');
+
+  const binaryData = this.helpers.assertBinaryData(itemIndex, binaryPropertyName);
+  const buffer = await this.helpers.getBinaryDataBuffer(itemIndex, binaryPropertyName);
+
+  const note = await client.getClient().notes.uploadFile(noteId, {
+    file: new Blob([buffer], { type: binaryData.mimeType || 'application/octet-stream' }),
+    fileName: binaryData.fileName,
+  });
+
+  return mapNote(note);
+}
+
+/**
+ * Get the signed URL of a note's file attachment
+ */
+export async function getNoteFileUrl(
+  this: IExecuteFunctions,
+  client: TimesheetApiClient,
+  itemIndex: number,
+): Promise<NoteFileUrlResponseData> {
+  const noteId = this.getNodeParameter('noteId', itemIndex) as string;
+
+  const response = await client.getClient().notes.getFileUrl(noteId);
+
+  return { id: noteId, url: response.url };
+}

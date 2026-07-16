@@ -159,3 +159,64 @@ function mapExpense(expense: RawExpense): ExpenseResponseData {
     lastUpdate: expense.lastUpdate,
   };
 }
+
+/**
+ * Expense file URL response data
+ */
+export interface ExpenseFileUrlResponseData {
+  id: string;
+  url: string;
+}
+
+/**
+ * Update an expense's refunded status
+ */
+export async function updateExpenseStatus(
+  this: IExecuteFunctions,
+  client: TimesheetApiClient,
+  itemIndex: number,
+): Promise<ExpenseResponseData> {
+  const expenseId = this.getNodeParameter('expenseId', itemIndex) as string;
+  const refunded = this.getNodeParameter('refunded', itemIndex) as boolean;
+
+  const expense = await client.getClient().expenses.updateStatus({ id: expenseId, refunded });
+
+  return mapExpense(expense);
+}
+
+/**
+ * Upload a receipt file to an existing expense from the item's binary data
+ */
+export async function uploadExpenseFile(
+  this: IExecuteFunctions,
+  client: TimesheetApiClient,
+  itemIndex: number,
+): Promise<ExpenseResponseData> {
+  const expenseId = this.getNodeParameter('expenseId', itemIndex) as string;
+  const binaryPropertyName = this.getNodeParameter('binaryPropertyName', itemIndex, 'data');
+
+  const binaryData = this.helpers.assertBinaryData(itemIndex, binaryPropertyName);
+  const buffer = await this.helpers.getBinaryDataBuffer(itemIndex, binaryPropertyName);
+
+  const expense = await client.getClient().expenses.uploadFile(expenseId, {
+    file: new Blob([buffer], { type: binaryData.mimeType || 'application/octet-stream' }),
+    fileName: binaryData.fileName,
+  });
+
+  return mapExpense(expense);
+}
+
+/**
+ * Get the signed URL of an expense's file attachment
+ */
+export async function getExpenseFileUrl(
+  this: IExecuteFunctions,
+  client: TimesheetApiClient,
+  itemIndex: number,
+): Promise<ExpenseFileUrlResponseData> {
+  const expenseId = this.getNodeParameter('expenseId', itemIndex) as string;
+
+  const response = await client.getClient().expenses.getFileUrl(expenseId);
+
+  return { id: expenseId, url: response.url };
+}

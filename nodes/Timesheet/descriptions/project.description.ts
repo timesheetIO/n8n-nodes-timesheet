@@ -13,6 +13,25 @@ export const projectOperations: INodeProperties[] = [
     },
     options: [
       {
+        name: 'Add Member',
+        value: 'addMember',
+        description: 'Add a member to a project (requires manager or owner permission)',
+        action: 'Add a project member',
+      },
+      {
+        name: 'Batch Add Members',
+        value: 'batchAddMembers',
+        description: 'Add multiple members to a project (requires manager or owner permission)',
+        action: 'Batch add project members',
+      },
+      {
+        name: 'Batch Remove Members',
+        value: 'batchRemoveMembers',
+        description:
+          'Remove multiple members from a project (requires manager or owner permission)',
+        action: 'Batch remove project members',
+      },
+      {
         name: 'Create',
         value: 'create',
         description: 'Create a new project',
@@ -37,10 +56,41 @@ export const projectOperations: INodeProperties[] = [
         action: 'Get many projects',
       },
       {
+        name: 'Get Many Members',
+        value: 'getMembers',
+        description: 'Get many members of a project',
+        action: 'Get many project members',
+      },
+      {
+        name: 'Get Member',
+        value: 'getMember',
+        description: 'Get a project member',
+        action: 'Get a project member',
+      },
+      {
+        name: 'Remove Member',
+        value: 'removeMember',
+        description: 'Remove a member from a project (requires manager or owner permission)',
+        action: 'Remove a project member',
+      },
+      {
         name: 'Update',
         value: 'update',
         description: 'Update a project',
         action: 'Update a project',
+      },
+      {
+        name: 'Update Member',
+        value: 'updateMember',
+        description: "Update a project member's role (requires manager or owner permission)",
+        action: 'Update a project member',
+      },
+      {
+        name: 'Update Members',
+        value: 'updateMembers',
+        description:
+          'Replace the full member registration list of a project (requires manager or owner permission)',
+        action: 'Update project members',
       },
     ],
     default: 'getMany',
@@ -48,6 +98,209 @@ export const projectOperations: INodeProperties[] = [
 ];
 
 export const projectFields: INodeProperties[] = [
+  // ----------------------------------
+  //         project member operations
+  // ----------------------------------
+  {
+    displayName: 'Project ID',
+    name: 'projectId',
+    type: 'string',
+    default: '',
+    required: true,
+    displayOptions: {
+      show: {
+        resource: ['project'],
+        operation: [
+          'addMember',
+          'batchAddMembers',
+          'batchRemoveMembers',
+          'getMember',
+          'getMembers',
+          'removeMember',
+          'updateMember',
+          'updateMembers',
+        ],
+      },
+    },
+    description: 'ID of the project the member belongs to',
+  },
+  {
+    displayName: 'Members (JSON)',
+    name: 'membersJson',
+    type: 'json',
+    default: '[]',
+    required: true,
+    displayOptions: {
+      show: {
+        resource: ['project'],
+        operation: ['batchAddMembers'],
+      },
+    },
+    description:
+      'JSON array of members to add, e.g. [{"email":"name@email.com","permission":{"role":"member"}}]',
+  },
+  {
+    displayName: 'Member IDs',
+    name: 'memberIds',
+    type: 'string',
+    default: '',
+    required: true,
+    displayOptions: {
+      show: {
+        resource: ['project'],
+        operation: ['batchRemoveMembers'],
+      },
+    },
+    description: 'Comma-separated list of project member IDs to remove',
+  },
+  {
+    displayName: 'Registrations (JSON)',
+    name: 'registrationsJson',
+    type: 'json',
+    default: '[]',
+    required: true,
+    displayOptions: {
+      show: {
+        resource: ['project'],
+        operation: ['updateMembers'],
+      },
+    },
+    description:
+      'JSON array of member registrations that replaces the current list, e.g. [{"user":"user_id","role":"member"}]',
+  },
+  {
+    displayName: 'Member ID',
+    name: 'memberId',
+    type: 'string',
+    default: '',
+    required: true,
+    displayOptions: {
+      show: {
+        resource: ['project'],
+        operation: ['getMember', 'removeMember', 'updateMember'],
+      },
+    },
+    description: 'ID of the project member',
+  },
+  {
+    displayName: 'Additional Fields',
+    name: 'additionalFields',
+    type: 'collection',
+    placeholder: 'Add Field',
+    default: {},
+    displayOptions: {
+      show: {
+        resource: ['project'],
+        operation: ['addMember'],
+      },
+    },
+    options: [
+      {
+        displayName: 'Email',
+        name: 'email',
+        type: 'string',
+        placeholder: 'name@email.com',
+        default: '',
+        description: 'Email address of the member to add (alternative to User ID)',
+      },
+      {
+        displayName: 'Role',
+        name: 'role',
+        type: 'options',
+        options: [
+          {
+            name: 'Manager',
+            value: 'manager',
+          },
+          {
+            name: 'Member',
+            value: 'member',
+          },
+          {
+            name: 'Owner',
+            value: 'owner',
+          },
+        ],
+        default: 'member',
+        description: 'Role of the member in the project',
+      },
+      {
+        displayName: 'User ID',
+        name: 'userId',
+        type: 'string',
+        default: '',
+        description: 'ID of the user to add (alternative to Email)',
+      },
+    ],
+  },
+  {
+    displayName: 'Update Fields',
+    name: 'updateFields',
+    type: 'collection',
+    placeholder: 'Add Field',
+    default: {},
+    displayOptions: {
+      show: {
+        resource: ['project'],
+        operation: ['updateMember'],
+      },
+    },
+    options: [
+      {
+        displayName: 'Role',
+        name: 'role',
+        type: 'options',
+        options: [
+          {
+            name: 'Manager',
+            value: 'manager',
+          },
+          {
+            name: 'Member',
+            value: 'member',
+          },
+          {
+            name: 'Owner',
+            value: 'owner',
+          },
+        ],
+        default: 'member',
+        description: 'Updated role of the member in the project',
+      },
+    ],
+  },
+  {
+    displayName: 'Return All',
+    name: 'returnAll',
+    type: 'boolean',
+    displayOptions: {
+      show: {
+        resource: ['project'],
+        operation: ['getMembers'],
+      },
+    },
+    default: false,
+    description: 'Whether to return all results or only up to a given limit',
+  },
+  {
+    displayName: 'Limit',
+    name: 'limit',
+    type: 'number',
+    displayOptions: {
+      show: {
+        resource: ['project'],
+        operation: ['getMembers'],
+        returnAll: [false],
+      },
+    },
+    typeOptions: {
+      minValue: 1,
+      maxValue: 500,
+    },
+    default: 50,
+    description: 'Max number of results to return',
+  },
+
   // Common: Project ID field
   {
     displayName: 'Project ID',

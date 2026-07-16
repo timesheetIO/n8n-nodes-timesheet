@@ -31,6 +31,12 @@ export const noteOperations: INodeProperties[] = [
         action: 'Get a note',
       },
       {
+        name: 'Get File URL',
+        value: 'getFileUrl',
+        description: 'Get the signed URL of the note file attachment',
+        action: 'Get note file URL',
+      },
+      {
         name: 'Get Many',
         value: 'getMany',
         description: 'Get many notes',
@@ -42,12 +48,50 @@ export const noteOperations: INodeProperties[] = [
         description: 'Update a note',
         action: 'Update a note',
       },
+      {
+        name: 'Upload File',
+        value: 'uploadFile',
+        description: 'Upload a file to a note from binary data',
+        action: 'Upload note file',
+      },
     ],
     default: 'create',
   },
 ];
 
 export const noteFields: INodeProperties[] = [
+  // ----------------------------------
+  //   note:getFileUrl / uploadFile
+  // ----------------------------------
+  {
+    displayName: 'Note ID',
+    name: 'noteId',
+    type: 'string',
+    default: '',
+    required: true,
+    displayOptions: {
+      show: {
+        resource: ['note'],
+        operation: ['getFileUrl', 'uploadFile'],
+      },
+    },
+    description: 'ID of the note',
+  },
+  {
+    displayName: 'Input Binary Field',
+    name: 'binaryPropertyName',
+    type: 'string',
+    default: 'data',
+    required: true,
+    displayOptions: {
+      show: {
+        resource: ['note'],
+        operation: ['uploadFile'],
+      },
+    },
+    hint: 'The name of the input binary field containing the file to upload',
+  },
+
   // ----------------------------------
   //         note:create
   // ----------------------------------

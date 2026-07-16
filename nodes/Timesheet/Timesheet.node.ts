@@ -58,38 +58,63 @@ import {
 import { absenceTypeOperations, absenceTypeFields } from './descriptions/absenceType.description';
 import { absenceOperations, absenceFields } from './descriptions/absence.description';
 import { contractOperations, contractFields } from './descriptions/contract.description';
+import {
+  contractTemplateOperations,
+  contractTemplateFields,
+} from './descriptions/contractTemplate.description';
+import { documentOperations, documentFields } from './descriptions/document.description';
 
 // Import operation handlers
 import * as timerOps from './operations/timer.operations';
 import * as projectOps from './operations/project.operations';
+import type { ProjectMemberResponseData } from './operations/project.operations';
 import * as taskOps from './operations/task.operations';
+import type {
+  TaskStatisticsResponseData,
+  TaskPrintResponseData,
+} from './operations/task.operations';
 import * as tagOps from './operations/tag.operations';
 import * as rateOps from './operations/rate.operations';
 import * as profileOps from './operations/profile.operations';
 import * as settingsOps from './operations/settings.operations';
 import * as webhookOps from './operations/webhook.operations';
 import * as exportOps from './operations/export.operations';
+import type { CustomExportFieldResponseData } from './operations/export.operations';
 import * as reportOps from './operations/report.operations';
 import * as expenseOps from './operations/expense.operations';
-import type { ExpenseResponseData } from './operations/expense.operations';
+import type {
+  ExpenseResponseData,
+  ExpenseFileUrlResponseData,
+} from './operations/expense.operations';
 import * as noteOps from './operations/note.operations';
-import type { NoteResponseData } from './operations/note.operations';
+import type { NoteResponseData, NoteFileUrlResponseData } from './operations/note.operations';
 import * as pauseOps from './operations/pause.operations';
 import type { PauseResponseData } from './operations/pause.operations';
 import * as todoOps from './operations/todo.operations';
 import type { TodoResponseData } from './operations/todo.operations';
 import * as teamOps from './operations/team.operations';
-import type { TeamResponseData } from './operations/team.operations';
+import type {
+  TeamResponseData,
+  TeamMemberResponseData,
+  ColleagueResponseData,
+} from './operations/team.operations';
 import * as automationOps from './operations/automation.operations';
 import type { AutomationResponseData } from './operations/automation.operations';
 import * as organizationOps from './operations/organization.operations';
-import type { OrganizationResponseData } from './operations/organization.operations';
+import type {
+  OrganizationResponseData,
+  OrganizationMemberResponseData,
+} from './operations/organization.operations';
 import * as absenceTypeOps from './operations/absenceType.operations';
 import type { AbsenceTypeResponseData } from './operations/absenceType.operations';
 import * as absenceOps from './operations/absence.operations';
 import type { AbsenceResponseData } from './operations/absence.operations';
 import * as contractOps from './operations/contract.operations';
 import type { ContractResponseData } from './operations/contract.operations';
+import * as contractTemplateOps from './operations/contractTemplate.operations';
+import type { ContractTemplateResponseData } from './operations/contractTemplate.operations';
+import * as documentOps from './operations/document.operations';
+import type { DocumentResponseData } from './operations/document.operations';
 
 // Type alias for operation responses
 type OperationResponse =
@@ -137,6 +162,24 @@ type OperationResponse =
   | AbsenceResponseData[]
   | ContractResponseData
   | ContractResponseData[]
+  | ContractTemplateResponseData
+  | ContractTemplateResponseData[]
+  | TaskStatisticsResponseData
+  | TaskPrintResponseData
+  | CustomExportFieldResponseData
+  | CustomExportFieldResponseData[]
+  | ExpenseFileUrlResponseData
+  | NoteFileUrlResponseData
+  | ColleagueResponseData
+  | ColleagueResponseData[]
+  | DocumentResponseData
+  | DocumentResponseData[]
+  | TeamMemberResponseData
+  | TeamMemberResponseData[]
+  | ProjectMemberResponseData
+  | ProjectMemberResponseData[]
+  | OrganizationMemberResponseData
+  | OrganizationMemberResponseData[]
   | { success: boolean }
   | IDataObject;
 
@@ -290,6 +333,14 @@ export class Timesheet implements INodeType {
             name: 'Contract',
             value: 'contract',
           },
+          {
+            name: 'Contract Template',
+            value: 'contractTemplate',
+          },
+          {
+            name: 'Document',
+            value: 'document',
+          },
         ],
         default: 'timer',
       },
@@ -353,6 +404,12 @@ export class Timesheet implements INodeType {
       // Contract
       ...contractOperations,
       ...contractFields,
+      // Contract Template
+      ...contractTemplateOperations,
+      ...contractTemplateFields,
+      // Document
+      ...documentOperations,
+      ...documentFields,
     ],
   };
 
@@ -707,6 +764,30 @@ export class Timesheet implements INodeType {
             case 'getMany':
               responseData = await projectOps.getManyProjects.call(this, client, i);
               break;
+            case 'getMembers':
+              responseData = await projectOps.getManyProjectMembers.call(this, client, i);
+              break;
+            case 'getMember':
+              responseData = await projectOps.getProjectMember.call(this, client, i);
+              break;
+            case 'addMember':
+              responseData = await projectOps.addProjectMember.call(this, client, i);
+              break;
+            case 'updateMember':
+              responseData = await projectOps.updateProjectMember.call(this, client, i);
+              break;
+            case 'removeMember':
+              responseData = await projectOps.removeProjectMember.call(this, client, i);
+              break;
+            case 'updateMembers':
+              responseData = await projectOps.updateProjectMembers.call(this, client, i);
+              break;
+            case 'batchAddMembers':
+              responseData = await projectOps.batchAddProjectMembers.call(this, client, i);
+              break;
+            case 'batchRemoveMembers':
+              responseData = await projectOps.batchRemoveProjectMembers.call(this, client, i);
+              break;
             default:
               throw new NodeOperationError(
                 this.getNode(),
@@ -730,6 +811,18 @@ export class Timesheet implements INodeType {
               break;
             case 'getMany':
               responseData = await taskOps.getManyTasks.call(this, client, i);
+              break;
+            case 'statistics':
+              responseData = await taskOps.getTaskStatistics.call(this, client, i);
+              break;
+            case 'updateStatus':
+              responseData = await taskOps.updateTaskStatus.call(this, client, i);
+              break;
+            case 'updateTimes':
+              responseData = await taskOps.updateTaskTimes.call(this, client, i);
+              break;
+            case 'print':
+              responseData = await taskOps.printTask.call(this, client, i);
               break;
             default:
               throw new NodeOperationError(
@@ -872,6 +965,21 @@ export class Timesheet implements INodeType {
             case 'deleteTemplate':
               responseData = await exportOps.deleteTemplate.call(this, client, i);
               break;
+            case 'getCustomFields':
+              responseData = await exportOps.getCustomFields.call(this, client, i);
+              break;
+            case 'createCustomField':
+              responseData = await exportOps.createCustomField.call(this, client, i);
+              break;
+            case 'getCustomField':
+              responseData = await exportOps.getCustomField.call(this, client, i);
+              break;
+            case 'updateCustomField':
+              responseData = await exportOps.updateCustomField.call(this, client, i);
+              break;
+            case 'deleteCustomField':
+              responseData = await exportOps.deleteCustomField.call(this, client, i);
+              break;
             default:
               throw new NodeOperationError(
                 this.getNode(),
@@ -932,6 +1040,15 @@ export class Timesheet implements INodeType {
             case 'getMany':
               responseData = await expenseOps.getManyExpenses.call(this, client, i);
               break;
+            case 'updateStatus':
+              responseData = await expenseOps.updateExpenseStatus.call(this, client, i);
+              break;
+            case 'uploadFile':
+              responseData = await expenseOps.uploadExpenseFile.call(this, client, i);
+              break;
+            case 'getFileUrl':
+              responseData = await expenseOps.getExpenseFileUrl.call(this, client, i);
+              break;
             default:
               throw new NodeOperationError(
                 this.getNode(),
@@ -955,6 +1072,12 @@ export class Timesheet implements INodeType {
               break;
             case 'getMany':
               responseData = await noteOps.getManyNotes.call(this, client, i);
+              break;
+            case 'uploadFile':
+              responseData = await noteOps.uploadNoteFile.call(this, client, i);
+              break;
+            case 'getFileUrl':
+              responseData = await noteOps.getNoteFileUrl.call(this, client, i);
               break;
             default:
               throw new NodeOperationError(
@@ -1028,6 +1151,30 @@ export class Timesheet implements INodeType {
             case 'getMany':
               responseData = await teamOps.getManyTeams.call(this, client, i);
               break;
+            case 'getMembers':
+              responseData = await teamOps.getManyTeamMembers.call(this, client, i);
+              break;
+            case 'getMember':
+              responseData = await teamOps.getTeamMember.call(this, client, i);
+              break;
+            case 'addMember':
+              responseData = await teamOps.addTeamMember.call(this, client, i);
+              break;
+            case 'updateMember':
+              responseData = await teamOps.updateTeamMember.call(this, client, i);
+              break;
+            case 'removeMember':
+              responseData = await teamOps.removeTeamMember.call(this, client, i);
+              break;
+            case 'removeInvitedMember':
+              responseData = await teamOps.removeInvitedTeamMember.call(this, client, i);
+              break;
+            case 'getColleagues':
+              responseData = await teamOps.getColleagues.call(this, client, i);
+              break;
+            case 'getMemberStatus':
+              responseData = await teamOps.getMemberStatus.call(this, client, i);
+              break;
             default:
               throw new NodeOperationError(
                 this.getNode(),
@@ -1069,6 +1216,28 @@ export class Timesheet implements INodeType {
               break;
             case 'getMany':
               responseData = await organizationOps.getManyOrganizations.call(this, client, i);
+              break;
+            case 'getMembers':
+              responseData = await organizationOps.getManyOrganizationMembers.call(this, client, i);
+              break;
+            case 'getMember':
+              responseData = await organizationOps.getOrganizationMember.call(this, client, i);
+              break;
+            case 'addMember':
+              responseData = await organizationOps.addOrganizationMember.call(this, client, i);
+              break;
+            case 'updateMember':
+              responseData = await organizationOps.updateOrganizationMember.call(this, client, i);
+              break;
+            case 'removeMember':
+              responseData = await organizationOps.removeOrganizationMember.call(this, client, i);
+              break;
+            case 'removeInvitedMember':
+              responseData = await organizationOps.removeInvitedOrganizationMember.call(
+                this,
+                client,
+                i,
+              );
               break;
             default:
               throw new NodeOperationError(
@@ -1167,6 +1336,58 @@ export class Timesheet implements INodeType {
               throw new NodeOperationError(
                 this.getNode(),
                 `Operation "${operation}" is not supported for contract resource`,
+                { itemIndex: i },
+              );
+          }
+        } else if (resource === 'contractTemplate') {
+          switch (operation) {
+            case 'create':
+              responseData = await contractTemplateOps.createContractTemplate.call(this, client, i);
+              break;
+            case 'get':
+              responseData = await contractTemplateOps.getContractTemplate.call(this, client, i);
+              break;
+            case 'update':
+              responseData = await contractTemplateOps.updateContractTemplate.call(this, client, i);
+              break;
+            case 'delete':
+              responseData = await contractTemplateOps.deleteContractTemplate.call(this, client, i);
+              break;
+            case 'getMany':
+              responseData = await contractTemplateOps.getManyContractTemplates.call(
+                this,
+                client,
+                i,
+              );
+              break;
+            default:
+              throw new NodeOperationError(
+                this.getNode(),
+                `Operation "${operation}" is not supported for contract template resource`,
+                { itemIndex: i },
+              );
+          }
+        } else if (resource === 'document') {
+          switch (operation) {
+            case 'create':
+              responseData = await documentOps.createDocument.call(this, client, i);
+              break;
+            case 'get':
+              responseData = await documentOps.getDocument.call(this, client, i);
+              break;
+            case 'update':
+              responseData = await documentOps.updateDocument.call(this, client, i);
+              break;
+            case 'delete':
+              responseData = await documentOps.deleteDocument.call(this, client, i);
+              break;
+            case 'getMany':
+              responseData = await documentOps.getManyDocuments.call(this, client, i);
+              break;
+            default:
+              throw new NodeOperationError(
+                this.getNode(),
+                `Operation "${operation}" is not supported for document resource`,
                 { itemIndex: i },
               );
           }

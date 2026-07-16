@@ -67,6 +67,36 @@ export const exportOperations: INodeProperties[] = [
         action: 'Update export template',
       },
       {
+        name: 'Get Custom Fields',
+        value: 'getCustomFields',
+        description: 'List custom export fields',
+        action: 'Get custom export fields',
+      },
+      {
+        name: 'Create Custom Field',
+        value: 'createCustomField',
+        description: 'Create a custom export field',
+        action: 'Create custom export field',
+      },
+      {
+        name: 'Get Custom Field',
+        value: 'getCustomField',
+        description: 'Get a custom export field',
+        action: 'Get custom export field',
+      },
+      {
+        name: 'Update Custom Field',
+        value: 'updateCustomField',
+        description: 'Update a custom export field',
+        action: 'Update custom export field',
+      },
+      {
+        name: 'Delete Custom Field',
+        value: 'deleteCustomField',
+        description: 'Delete a custom export field',
+        action: 'Delete custom export field',
+      },
+      {
         name: 'Delete Template',
         value: 'deleteTemplate',
         description: 'Delete an export template',
@@ -78,6 +108,204 @@ export const exportOperations: INodeProperties[] = [
 ];
 
 export const exportFields: INodeProperties[] = [
+  // ----------------------------------
+  //   export: custom fields
+  // ----------------------------------
+  {
+    displayName: 'Field ID',
+    name: 'fieldId',
+    type: 'string',
+    default: '',
+    required: true,
+    displayOptions: {
+      show: {
+        resource: ['export'],
+        operation: ['getCustomField', 'updateCustomField', 'deleteCustomField'],
+      },
+    },
+    description: 'ID of the custom export field',
+  },
+  {
+    displayName: 'Name',
+    name: 'name',
+    type: 'string',
+    default: '',
+    required: true,
+    displayOptions: {
+      show: {
+        resource: ['export'],
+        operation: ['createCustomField'],
+      },
+    },
+    description: 'Name/label of the custom export field',
+  },
+  {
+    displayName: 'Field Type',
+    name: 'customType',
+    type: 'options',
+    options: [
+      {
+        name: 'Formula',
+        value: 'formula',
+      },
+      {
+        name: 'Number',
+        value: 'number',
+      },
+      {
+        name: 'Text',
+        value: 'text',
+      },
+    ],
+    default: 'text',
+    required: true,
+    displayOptions: {
+      show: {
+        resource: ['export'],
+        operation: ['createCustomField'],
+      },
+    },
+    description: 'Type of the custom export field',
+  },
+  {
+    displayName: 'Scope',
+    name: 'scope',
+    type: 'options',
+    options: [
+      {
+        name: 'Project',
+        value: 'PROJECT',
+      },
+      {
+        name: 'Task',
+        value: 'TASK',
+      },
+      {
+        name: 'Team',
+        value: 'TEAM',
+      },
+    ],
+    default: 'TASK',
+    required: true,
+    displayOptions: {
+      show: {
+        resource: ['export'],
+        operation: ['createCustomField'],
+      },
+    },
+    description: 'Scope the custom export field applies to',
+  },
+  {
+    displayName: 'Scope',
+    name: 'scope',
+    type: 'options',
+    options: [
+      {
+        name: 'All',
+        value: '',
+      },
+      {
+        name: 'Project',
+        value: 'PROJECT',
+      },
+      {
+        name: 'Task',
+        value: 'TASK',
+      },
+      {
+        name: 'Team',
+        value: 'TEAM',
+      },
+    ],
+    default: '',
+    displayOptions: {
+      show: {
+        resource: ['export'],
+        operation: ['getCustomFields'],
+      },
+    },
+    description: 'Only return custom fields of this scope',
+  },
+  {
+    displayName: 'Additional Fields',
+    name: 'additionalFields',
+    type: 'collection',
+    placeholder: 'Add Field',
+    default: {},
+    displayOptions: {
+      show: {
+        resource: ['export'],
+        operation: ['createCustomField'],
+      },
+    },
+    options: [
+      {
+        displayName: 'Custom Formula',
+        name: 'customFormula',
+        type: 'string',
+        default: '',
+        description: 'Excel formula for formula fields',
+      },
+      {
+        displayName: 'Custom Value',
+        name: 'customValue',
+        type: 'string',
+        default: '',
+        description: 'Static value for text or number fields',
+      },
+      {
+        displayName: 'Default Position',
+        name: 'defaultPosition',
+        type: 'number',
+        default: 0,
+        description: 'Default position of the field in the export',
+      },
+    ],
+  },
+  {
+    displayName: 'Update Fields',
+    name: 'updateFields',
+    type: 'collection',
+    placeholder: 'Add Field',
+    default: {},
+    displayOptions: {
+      show: {
+        resource: ['export'],
+        operation: ['updateCustomField'],
+      },
+    },
+    options: [
+      {
+        displayName: 'Custom Formula',
+        name: 'customFormula',
+        type: 'string',
+        default: '',
+        description: 'Excel formula for formula fields',
+      },
+      {
+        displayName: 'Custom Value',
+        name: 'customValue',
+        type: 'string',
+        default: '',
+        description: 'Static value for text or number fields',
+      },
+      {
+        displayName: 'Default Position',
+        name: 'defaultPosition',
+        type: 'number',
+        default: 0,
+        description: 'Default position of the field in the export',
+      },
+      {
+        displayName: 'Name',
+        name: 'name',
+        type: 'string',
+        default: '',
+        description: 'Updated name/label of the custom export field',
+      },
+    ],
+  },
+
   // Generate and Send operations - common fields
   {
     displayName: 'Report Type',

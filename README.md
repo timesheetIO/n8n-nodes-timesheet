@@ -64,35 +64,40 @@ The Timesheet node supports the following resources. Each resource provides
 create, get, update, delete, and get many operations unless noted otherwise.
 
 - Timer (start, stop, pause, resume, status, update)
-- Project
-- Task
+- Project (plus member operations: get member, get many members, add, update, remove, batch add/remove, replace registrations)
+- Task (plus statistics, update status, update times, and print PDF work record)
 - Tag
 - Rate
-- Expense
-- Note
+- Expense (plus update refunded status, upload receipt file, get file URL)
+- Note (plus upload file, get file URL)
 - Pause
 - Todo
-- Team
+- Team (plus member operations: get member, get many members, add, update, remove, remove invited; colleagues and member status)
 - Automation
 - Webhook
-- Organization (get, update, get many)
+- Organization (get, update, get many; plus member operations: get member, get many members, add, update, remove, remove invited)
 - Absence Type
 - Absence (create, get, update, delete, get many, approve, reject, cancel)
 - Contract (create, get, update, delete, get many, activate, suspend, reactivate, terminate)
+- Contract Template
+- Document (invoices, timesheets and work records; core fields plus a Custom Fields (JSON) passthrough for the full document model)
 - Profile (get, update)
 - Settings (get, update)
-- Export (generate, send, templates, fields, report types)
+- Export (generate, send, templates, fields, report types, custom export fields)
 - Report (document, task, expense, and note reports as data or PDF/XML)
 
-Organization, Absence Type, Absence, and Contract are organization-scoped. Pick
-the organization on each operation, then the resource. Some operations (for
-example approving an absence or suspending a contract) require manager or owner
-permission; the API enforces this and returns a clear error when an action is
-not allowed. Absence responses include `canApprove`, `canReject`, `canCancel`,
-and `canEdit` flags so a workflow can branch on what the current user may do.
+Organization, Absence Type, Absence, Contract, and Contract Template are
+organization-scoped. Pick the organization on each operation, then the
+resource. Some operations (for example approving an absence, suspending a
+contract, or managing members) require manager, owner, or admin permission; the
+API enforces this and returns a clear error when an action is not allowed.
+Absence responses include `canApprove`, `canReject`, `canCancel`, and `canEdit`
+flags so a workflow can branch on what the current user may do.
 
 The Timesheet Trigger node listens for webhook events (timer, task, project,
-team, todo, tag, and rate events).
+team, todo, tag, and rate events). The selectable events match everything the
+Timesheet webhook API currently emits (create/update plus timer transitions;
+the API does not emit delete events).
 
 Not yet covered: documents (invoice generation) and team or organization member
 management. These are planned for a later release.

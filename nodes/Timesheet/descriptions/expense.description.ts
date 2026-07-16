@@ -31,6 +31,12 @@ export const expenseOperations: INodeProperties[] = [
         action: 'Get an expense',
       },
       {
+        name: 'Get File URL',
+        value: 'getFileUrl',
+        description: 'Get the signed URL of the expense file attachment',
+        action: 'Get expense file URL',
+      },
+      {
         name: 'Get Many',
         value: 'getMany',
         description: 'Get many expenses',
@@ -42,12 +48,70 @@ export const expenseOperations: INodeProperties[] = [
         description: 'Update an expense',
         action: 'Update an expense',
       },
+      {
+        name: 'Update Status',
+        value: 'updateStatus',
+        description: 'Update the refunded status of an expense',
+        action: 'Update expense status',
+      },
+      {
+        name: 'Upload File',
+        value: 'uploadFile',
+        description: 'Upload a receipt file to an expense from binary data',
+        action: 'Upload expense file',
+      },
     ],
     default: 'create',
   },
 ];
 
 export const expenseFields: INodeProperties[] = [
+  // ----------------------------------
+  //   expense:getFileUrl / updateStatus / uploadFile
+  // ----------------------------------
+  {
+    displayName: 'Expense ID',
+    name: 'expenseId',
+    type: 'string',
+    default: '',
+    required: true,
+    displayOptions: {
+      show: {
+        resource: ['expense'],
+        operation: ['getFileUrl', 'updateStatus', 'uploadFile'],
+      },
+    },
+    description: 'ID of the expense',
+  },
+  {
+    displayName: 'Refunded',
+    name: 'refunded',
+    type: 'boolean',
+    default: false,
+    required: true,
+    displayOptions: {
+      show: {
+        resource: ['expense'],
+        operation: ['updateStatus'],
+      },
+    },
+    description: 'Whether the expense is marked as refunded',
+  },
+  {
+    displayName: 'Input Binary Field',
+    name: 'binaryPropertyName',
+    type: 'string',
+    default: 'data',
+    required: true,
+    displayOptions: {
+      show: {
+        resource: ['expense'],
+        operation: ['uploadFile'],
+      },
+    },
+    hint: 'The name of the input binary field containing the file to upload',
+  },
+
   // ----------------------------------
   //         expense:create
   // ----------------------------------

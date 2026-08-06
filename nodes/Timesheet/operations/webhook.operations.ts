@@ -1,6 +1,6 @@
 import type { IExecuteFunctions } from 'n8n-workflow';
 import type { TimesheetApiClient } from '../helpers/TimesheetApi';
-import type { WebhookResponseData } from '../types';
+import type { CreatedWebhook, WebhookResponseData } from '../types';
 
 /**
  * Create a new webhook
@@ -18,12 +18,14 @@ export async function createWebhook(
     event,
   };
 
-  const webhook = await client.getClient().webhooks.create(createData);
+  const webhook = (await client.getClient().webhooks.create(createData)) as CreatedWebhook;
 
   return {
     id: webhook.id,
     target: webhook.target,
     event: webhook.event,
+    // Only present here. Surfaced so a workflow can store it for its own verification.
+    secret: webhook.secret,
     created: webhook.created,
     lastUpdate: webhook.lastUpdate,
   };

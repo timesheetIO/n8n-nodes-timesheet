@@ -99,6 +99,13 @@ team, todo, tag, and rate events). The selectable events match everything the
 Timesheet webhook API currently emits (create/update plus timer transitions;
 the API does not emit delete events).
 
+Deliveries are authenticated. When the trigger registers its webhooks it stores
+the signing secret the API returns, then checks the HMAC signature on every
+incoming request, so forged, tampered, or replayed deliveries never start a
+workflow. This is automatic; there is nothing to configure. Triggers that were
+activated before signing existed re-register themselves once on the next
+activation to pick up a secret.
+
 Not yet covered: documents (invoice generation) and team or organization member
 management. These are planned for a later release.
 

@@ -6,7 +6,67 @@ import type {
   IWebhookResponseData,
 } from 'n8n-workflow';
 
+import { createHmac, timingSafeEqual } from 'crypto';
+
 import { TimesheetApiClient } from '../Timesheet/helpers/TimesheetApi';
+import type { CreatedWebhook } from '../Timesheet/types';
+
+/** Maximum accepted age of a delivery, bounding replay of a captured request. */
+const SIGNATURE_TOLERANCE_SECONDS = 300;
+
+/**
+ * Checks the HMAC signature on an incoming delivery.
+ *
+ * The signed material is `"{timestamp}.{raw body}"`, so the timestamp cannot be moved
+ * without invalidating the signature, which is what makes the age check meaningful. Any
+ * of the node's secrets is a legitimate signer, since every webhook it registered posts
+ * to this same URL.
+ *
+ * This duplicates `verifyWebhookSignature` from @timesheet/sdk rather than importing it,
+ * so the node keeps building against the published SDK. Switch to the SDK helper once
+ * the dependency moves to a release that exports it.
+ */
+function isSignatureValid(context: IWebhookFunctions, secrets: string[]): boolean {
+  const headers = context.getHeaderData() as Record<string, string | undefined>;
+  const signature = headers['x-webhook-signature'];
+  const timestamp = headers['x-webhook-timestamp'];
+
+  if (!signature || !timestamp) {
+    return false;
+  }
+
+  const sentAt = Number.parseInt(timestamp, 10);
+  if (!Number.isFinite(sentAt)) {
+    return false;
+  }
+  if (Math.abs(Math.floor(Date.now() / 1000) - sentAt) > SIGNATURE_TOLERANCE_SECONDS) {
+    return false;
+  }
+
+  // n8n augments the request with the buffered body. Narrowed to the one field used,
+  // since the express types are not resolvable from this package.
+  const request = context.getRequestObject() as unknown as { rawBody?: Buffer };
+  const rawBody = request.rawBody;
+  if (!rawBody) {
+    // This deployment did not buffer the body, so the exact signed bytes are gone. They
+    // cannot be rebuilt from the parsed object: the API escapes <, > and & as unicode
+    // sequences that JSON.stringify does not emit, so any payload containing one would
+    // fail. Pass the delivery through unverified, as before signatures existed, rather
+    // than dropping every event.
+    return true;
+  }
+
+  const signed = Buffer.concat([Buffer.from(`${sentAt}.`, 'utf8'), rawBody]);
+  const provided = Buffer.from(signature, 'utf8');
+
+  return secrets.some((secret) => {
+    const expected = Buffer.from(
+      `sha256=${createHmac('sha256', secret).update(signed).digest('hex')}`,
+      'utf8',
+    );
+    return provided.length === expected.length && timingSafeEqual(provided, expected);
+  });
+}
 
 export class TimesheetTrigger implements INodeType {
   description: INodeTypeDescription = {
@@ -184,6 +244,15 @@ export class TimesheetTrigger implements INodeType {
           return false;
         }
 
+        // Registrations made before signing secrets existed have none stored, and the API
+        // only returns a secret at creation. Report them as missing so they are recreated
+        // once and start verifying. The check is for the key being absent, not empty: a
+        // server without per-webhook secrets stores an empty array, and treating that as
+        // missing would re-register on every activation forever.
+        if (webhookData.webhookSecrets === undefined) {
+          return false;
+        }
+
         const client = await TimesheetApiClient.fromHook(this);
         const webhookIds = webhookData.webhookIds as string[];
 
@@ -220,15 +289,20 @@ export class TimesheetTrigger implements INodeType {
 
         const client = await TimesheetApiClient.fromHook(this);
         const webhookIds: string[] = [];
+        const webhookSecrets: string[] = [];
 
         // Create a webhook for each selected event
         for (const event of events) {
           try {
-            const webhook = await client.getClient().webhooks.create({
+            const webhook = (await client.getClient().webhooks.create({
               target: webhookUrl,
               event,
-            });
+            })) as CreatedWebhook;
             webhookIds.push(webhook.id);
+            // Returned only here, so capture it now for delivery verification.
+            if (webhook.secret) {
+              webhookSecrets.push(webhook.secret);
+            }
           } catch (error) {
             // Clean up any webhooks we created before the error
             for (const webhookId of webhookIds) {
@@ -243,6 +317,10 @@ export class TimesheetTrigger implements INodeType {
         }
 
         webhookData.webhookIds = webhookIds;
+        // Stored even when empty, both to record that secrets were asked for and to keep
+        // verification all-or-nothing: a partial set would drop the unsigned deliveries.
+        webhookData.webhookSecrets =
+          webhookSecrets.length === webhookIds.length ? webhookSecrets : [];
         return true;
       },
 
@@ -267,6 +345,7 @@ export class TimesheetTrigger implements INodeType {
 
         // Clear webhook data
         delete webhookData.webhookIds;
+        delete webhookData.webhookSecrets;
         return true;
       },
     },
@@ -276,6 +355,14 @@ export class TimesheetTrigger implements INodeType {
   async webhook(this: IWebhookFunctions): Promise<IWebhookResponseData> {
     const bodyData = this.getBodyData();
     const events = this.getNodeParameter('events') as string[];
+    const webhookData = this.getWorkflowStaticData('node');
+    const secrets = (webhookData.webhookSecrets as string[] | undefined) ?? [];
+
+    // Reject forged deliveries. Any of this node's secrets is a legitimate signer, since
+    // every one of its webhooks posts to this same URL.
+    if (secrets.length > 0 && !isSignatureValid(this, secrets)) {
+      return { workflowData: [[]] };
+    }
 
     // Extract event type from the webhook payload
     const eventType = (bodyData.event || bodyData.type || '') as string;

@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-08-06
+
+### Added
+- **Timesheet Trigger now verifies webhook signatures.** Deliveries are authenticated against the per-webhook secret returned at registration, using the HMAC over `"{timestamp}.{raw body}"` that the API sends in `X-Webhook-Signature`. Forged, tampered and replayed (older than five minutes) deliveries are dropped instead of starting a workflow.
+- The Webhook resource's **Create** operation now returns `secret`, so a workflow can store it and verify deliveries itself. The API returns it only at creation.
+
+### Changed
+- Trigger registrations created before signing secrets existed are re-registered once on the next activation, so they pick up a secret. This changes the underlying webhook ids; no workflow changes are needed.
+
+### Notes
+- Verification is skipped, rather than failing closed, in two cases: registrations that predate secrets, and deployments where n8n did not buffer the raw request body. Both preserve the previous behaviour instead of dropping every event, and neither is attacker-controlled. The signed bytes cannot be rebuilt from the parsed body, because the API escapes `<`, `>` and `&` as unicode sequences that `JSON.stringify` does not emit.
+- The verification logic is duplicated locally rather than imported from `@timesheet/sdk`, which pins a release predating `verifyWebhookSignature`. Switch to the SDK helper, and drop the local `CreatedWebhook` type, once the dependency moves to a release that exports them.
+
 ## [1.1.0] - 2026-07-16
 
 ### Added

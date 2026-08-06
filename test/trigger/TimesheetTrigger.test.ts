@@ -1,3 +1,4 @@
+import { createHmac } from 'crypto';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import type { IHookFunctions, IWebhookFunctions } from 'n8n-workflow';
 import { TimesheetTrigger } from '../../nodes/TimesheetTrigger/TimesheetTrigger.node';
@@ -56,6 +57,9 @@ describe('TimesheetTrigger', () => {
     mockWebhookContext = {
       getBodyData: vi.fn(),
       getNodeParameter: vi.fn(),
+      getWorkflowStaticData: vi.fn(() => webhookData) as any,
+      getHeaderData: vi.fn(() => ({})) as any,
+      getRequestObject: vi.fn(() => ({})) as any,
     };
   });
 
@@ -173,6 +177,7 @@ describe('TimesheetTrigger', () => {
 
     it('should return true when all webhooks exist and are valid', async () => {
       webhookData.webhookIds = ['webhook-1'];
+      webhookData.webhookSecrets = ['whsec_test'];
       (mockHookContext.getNodeParameter as any).mockImplementation(
         (param: string, _index?: number) => {
           if (param === 'events') return ['timer.start'];
@@ -180,6 +185,50 @@ describe('TimesheetTrigger', () => {
           return undefined;
         },
       );
+
+      mockClient.webhooks.get.mockResolvedValue({
+        ...mockWebhook,
+        target: 'https://n8n.example.com/webhook/test',
+      });
+
+      const result = await trigger.webhookMethods.default.checkExists.call(
+        mockHookContext as IHookFunctions,
+      );
+
+      expect(result).toBe(true);
+    });
+
+    it('should re-register once when the stored registration predates signing secrets', async () => {
+      webhookData.webhookIds = ['webhook-1'];
+      // No webhookSecrets key at all: registered before the API returned one.
+      (mockHookContext.getNodeParameter as any).mockImplementation((param: string) => {
+        if (param === 'events') return ['timer.start'];
+        if (param === 'authentication') return 'apiKey';
+        return undefined;
+      });
+
+      mockClient.webhooks.get.mockResolvedValue({
+        ...mockWebhook,
+        target: 'https://n8n.example.com/webhook/test',
+      });
+
+      const result = await trigger.webhookMethods.default.checkExists.call(
+        mockHookContext as IHookFunctions,
+      );
+
+      expect(result).toBe(false);
+    });
+
+    it('should stay registered against a server that returns no secrets', async () => {
+      // An empty array records that secrets were requested and none came back. Treating
+      // it as missing would re-register on every activation forever.
+      webhookData.webhookIds = ['webhook-1'];
+      webhookData.webhookSecrets = [];
+      (mockHookContext.getNodeParameter as any).mockImplementation((param: string) => {
+        if (param === 'events') return ['timer.start'];
+        if (param === 'authentication') return 'apiKey';
+        return undefined;
+      });
 
       mockClient.webhooks.get.mockResolvedValue({
         ...mockWebhook,
@@ -409,6 +458,83 @@ describe('TimesheetTrigger', () => {
 
       expect(result.workflowData).toHaveLength(1);
       expect(result.workflowData![0]).toHaveLength(0);
+    });
+  });
+
+  describe('webhook signature verification', () => {
+    const SECRET = 'whsec_test';
+    const BODY = '{"event":"timer.start","item":{"id":"task-1"}}';
+
+    function sign(secret: string, timestamp: number, body: string): string {
+      return `sha256=${createHmac('sha256', secret).update(`${timestamp}.${body}`).digest('hex')}`;
+    }
+
+    function deliver(options: {
+      secrets?: string[];
+      signature?: string;
+      timestamp?: number;
+      rawBody?: Buffer | undefined;
+    }) {
+      const timestamp = options.timestamp ?? Math.floor(Date.now() / 1000);
+      webhookData.webhookSecrets = options.secrets;
+      (mockWebhookContext.getBodyData as any).mockReturnValue(JSON.parse(BODY));
+      (mockWebhookContext.getNodeParameter as any).mockReturnValue(['timer.start']);
+      (mockWebhookContext.getHeaderData as any).mockReturnValue({
+        'x-webhook-signature': options.signature ?? sign(SECRET, timestamp, BODY),
+        'x-webhook-timestamp': String(timestamp),
+      });
+      (mockWebhookContext.getRequestObject as any).mockReturnValue({
+        rawBody: 'rawBody' in options ? options.rawBody : Buffer.from(BODY, 'utf8'),
+      });
+      return trigger.webhook.call(mockWebhookContext as IWebhookFunctions);
+    }
+
+    it('should accept a correctly signed delivery', async () => {
+      const result = await deliver({ secrets: [SECRET] });
+
+      expect(result.workflowData![0]).toHaveLength(1);
+    });
+
+    it('should accept when any of the stored secrets matches', async () => {
+      const result = await deliver({ secrets: ['whsec_other', SECRET] });
+
+      expect(result.workflowData![0]).toHaveLength(1);
+    });
+
+    it('should drop a forged signature', async () => {
+      const result = await deliver({
+        secrets: [SECRET],
+        signature: sign('whsec_attacker', Math.floor(Date.now() / 1000), BODY),
+      });
+
+      expect(result.workflowData![0]).toHaveLength(0);
+    });
+
+    it('should drop a delivery with no signature header', async () => {
+      const result = await deliver({ secrets: [SECRET], signature: '' });
+
+      expect(result.workflowData![0]).toHaveLength(0);
+    });
+
+    it('should drop a replayed delivery outside the tolerance window', async () => {
+      const stale = Math.floor(Date.now() / 1000) - 301;
+      const result = await deliver({ secrets: [SECRET], timestamp: stale });
+
+      expect(result.workflowData![0]).toHaveLength(0);
+    });
+
+    it('should skip verification for registrations made before secrets existed', async () => {
+      const result = await deliver({ secrets: undefined, signature: 'sha256=bogus' });
+
+      expect(result.workflowData![0]).toHaveLength(1);
+    });
+
+    it('should skip verification when the deployment did not buffer the raw body', async () => {
+      // Dropping every event would be worse than the pre-signature behaviour here, and
+      // the parsed body cannot reproduce the signed bytes.
+      const result = await deliver({ secrets: [SECRET], rawBody: undefined });
+
+      expect(result.workflowData![0]).toHaveLength(1);
     });
   });
 });

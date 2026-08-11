@@ -187,14 +187,6 @@ export interface WebhookResponseData {
 export type ExtendedWebhook = Webhook;
 
 /**
- * Webhook as returned by the create endpoint, the only response carrying the signing
- * secret. Typed here because the pinned @timesheet/sdk release predates the field;
- * drop this once the dependency moves to a release that types it. Optional, so a server
- * that has not deployed per-webhook secrets yet is handled rather than assumed away.
- */
-export type CreatedWebhook = Webhook & { secret?: string };
-
-/**
  * Export response data
  */
 export interface ExportResponseData {

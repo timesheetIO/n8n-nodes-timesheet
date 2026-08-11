@@ -6,25 +6,18 @@ import type {
   IWebhookResponseData,
 } from 'n8n-workflow';
 
-import { createHmac, timingSafeEqual } from 'crypto';
+import { verifyWebhookSignature } from '@timesheet/sdk';
+import type { WebhookCreateResponse } from '@timesheet/sdk';
 
 import { TimesheetApiClient } from '../Timesheet/helpers/TimesheetApi';
-import type { CreatedWebhook } from '../Timesheet/types';
-
-/** Maximum accepted age of a delivery, bounding replay of a captured request. */
-const SIGNATURE_TOLERANCE_SECONDS = 300;
 
 /**
  * Checks the HMAC signature on an incoming delivery.
  *
- * The signed material is `"{timestamp}.{raw body}"`, so the timestamp cannot be moved
- * without invalidating the signature, which is what makes the age check meaningful. Any
- * of the node's secrets is a legitimate signer, since every webhook it registered posts
- * to this same URL.
- *
- * This duplicates `verifyWebhookSignature` from @timesheet/sdk rather than importing it,
- * so the node keeps building against the published SDK. Switch to the SDK helper once
- * the dependency moves to a release that exports it.
+ * The crypto, timestamp parsing and replay window live in `verifyWebhookSignature`; what
+ * stays here is the n8n-specific part: pulling the raw body off the request, and trying
+ * each stored secret. Any of them is a legitimate signer, since every webhook this node
+ * registered posts to the same URL.
  */
 function isSignatureValid(context: IWebhookFunctions, secrets: string[]): boolean {
   const headers = context.getHeaderData() as Record<string, string | undefined>;
@@ -32,14 +25,6 @@ function isSignatureValid(context: IWebhookFunctions, secrets: string[]): boolea
   const timestamp = headers['x-webhook-timestamp'];
 
   if (!signature || !timestamp) {
-    return false;
-  }
-
-  const sentAt = Number.parseInt(timestamp, 10);
-  if (!Number.isFinite(sentAt)) {
-    return false;
-  }
-  if (Math.abs(Math.floor(Date.now() / 1000) - sentAt) > SIGNATURE_TOLERANCE_SECONDS) {
     return false;
   }
 
@@ -56,16 +41,9 @@ function isSignatureValid(context: IWebhookFunctions, secrets: string[]): boolea
     return true;
   }
 
-  const signed = Buffer.concat([Buffer.from(`${sentAt}.`, 'utf8'), rawBody]);
-  const provided = Buffer.from(signature, 'utf8');
-
-  return secrets.some((secret) => {
-    const expected = Buffer.from(
-      `sha256=${createHmac('sha256', secret).update(signed).digest('hex')}`,
-      'utf8',
-    );
-    return provided.length === expected.length && timingSafeEqual(provided, expected);
-  });
+  return secrets.some((secret) =>
+    verifyWebhookSignature({ payload: rawBody, signature, timestamp, secret }),
+  );
 }
 
 export class TimesheetTrigger implements INodeType {
@@ -294,12 +272,14 @@ export class TimesheetTrigger implements INodeType {
         // Create a webhook for each selected event
         for (const event of events) {
           try {
-            const webhook = (await client.getClient().webhooks.create({
+            const webhook: WebhookCreateResponse = await client.getClient().webhooks.create({
               target: webhookUrl,
               event,
-            })) as CreatedWebhook;
+            });
             webhookIds.push(webhook.id);
-            // Returned only here, so capture it now for delivery verification.
+            // Returned only here, so capture it now for delivery verification. The guard
+            // is deliberate despite `secret` being typed as required: a server predating
+            // per-webhook secrets omits it.
             if (webhook.secret) {
               webhookSecrets.push(webhook.secret);
             }

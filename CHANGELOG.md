@@ -5,11 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.2.1] - 2026-09-01
 
 ### Changed
-- Signature verification now calls `verifyWebhookSignature` from `@timesheet/sdk` (raised to `^1.3.1`) instead of the local HMAC copy 1.2.0 shipped. Behaviour is unchanged: same signed material, same five minute replay window, same constant-time comparison. What remains in the node is only the n8n-specific part, reading the raw body off the request and trying each stored secret. This removes the risk of the two implementations drifting.
-- Dropped the local `CreatedWebhook` type. `webhooks.create()` is typed as `WebhookCreateResponse` in the SDK now, so the casts in the trigger and the Webhook resource are gone. The `if (webhook.secret)` guard stays deliberately, since a server predating per-webhook secrets omits the field regardless of the type.
+- Signature verification now calls `verifyWebhookSignature` from `@timesheet/sdk` (raised to
+  `^1.3.1`) instead of the local HMAC copy 1.2.0 shipped. Behaviour is unchanged: same signed
+  material, same five minute replay window, same constant-time comparison. What remains in the
+  node is only the n8n-specific part, reading the raw body off the request and trying each
+  stored secret. This removes the risk of the two implementations drifting.
+- Dropped the local `CreatedWebhook` type. `webhooks.create()` is typed as
+  `WebhookCreateResponse` in the SDK now, so the casts in the trigger and the Webhook resource
+  are gone. The `if (webhook.secret)` guard stays deliberately, since a server predating
+  per-webhook secrets omits the field regardless of the type.
+- Package metadata for npm: `homepage` now points at `https://timesheet.io/en`, and `author` is
+  normalized to the `timesheet.io <support@timesheet.io>` string form used by every other
+  Timesheet package.
+- Copyright reassigned from `Timesheet.io` to `Timesheet - Mobile Time Tracking OG`, the
+  registered company. The license itself is unchanged (MIT).
 
 ## [1.2.0] - 2026-08-06
 

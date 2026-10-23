@@ -2,7 +2,7 @@
  * Type definitions for Timesheet n8n node operations
  */
 
-import type { Project, Task, Rate, Webhook } from '@timesheet/sdk';
+import type { Project, Task, Rate, Webhook } from './api';
 
 /**
  * Timer response data

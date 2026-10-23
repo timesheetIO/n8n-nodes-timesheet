@@ -1,30 +1,58 @@
 import { NodeOperationError, type INode } from 'n8n-workflow';
 
+interface ErrorResponse {
+  status?: number;
+  data?: {
+    message?: string;
+    error?: string;
+    errors?: Array<{ field: string; message: string }>;
+  };
+  headers?: {
+    'retry-after'?: string;
+  };
+  /** Message n8n already derived from the failed request, used when the body has none */
+  fallbackMessage?: string;
+}
+
 /**
- * Maps Timesheet SDK errors to n8n-friendly error messages
+ * Reads the HTTP status and body of a failed API call. Requests sent through n8n's
+ * request helper reject with a NodeApiError (status in `httpCode`, body in
+ * `context.data`); axios-style errors carry them on `response`.
+ */
+function getErrorResponse(error: unknown): ErrorResponse | undefined {
+  if (!error || typeof error !== 'object') {
+    return undefined;
+  }
+
+  if ('httpCode' in error && typeof error.httpCode === 'string') {
+    const apiError = error as {
+      httpCode: string;
+      context?: { data?: ErrorResponse['data'] };
+      description?: string | null;
+      message?: string;
+    };
+    return {
+      status: Number(apiError.httpCode),
+      data: apiError.context?.data,
+      fallbackMessage: apiError.description || apiError.message,
+    };
+  }
+
+  if ('response' in error && error.response && typeof error.response === 'object') {
+    if ('data' in error.response) {
+      return error.response as ErrorResponse;
+    }
+  }
+
+  return undefined;
+}
+
+/**
+ * Maps Timesheet API errors to n8n-friendly error messages
  */
 export function mapTimesheetError(error: unknown, node: INode, itemIndex: number): never {
-  // Check if error has response data (Axios error structure)
-  if (
-    error &&
-    typeof error === 'object' &&
-    'response' in error &&
-    error.response &&
-    typeof error.response === 'object' &&
-    'data' in error.response
-  ) {
-    const response = error.response as {
-      status?: number;
-      data?: {
-        message?: string;
-        error?: string;
-        errors?: Array<{ field: string; message: string }>;
-      };
-      headers?: {
-        'retry-after'?: string;
-      };
-    };
-
+  const response = getErrorResponse(error);
+  if (response) {
     // Authentication errors (401)
     if (response.status === 401) {
       throw new NodeOperationError(
@@ -63,7 +91,11 @@ export function mapTimesheetError(error: unknown, node: INode, itemIndex: number
     }
 
     // Generic API error with message
-    const message = response.data?.message || response.data?.error || 'Unknown API error';
+    const message =
+      response.data?.message ||
+      response.data?.error ||
+      response.fallbackMessage ||
+      'Unknown API error';
     throw new NodeOperationError(node, `API Error (${response.status || 'unknown'}): ${message}`, {
       itemIndex,
     });
@@ -82,7 +114,6 @@ export function mapTimesheetError(error: unknown, node: INode, itemIndex: number
         message = 'Error object could not be serialized';
       }
     } else {
-      // eslint-disable-next-line @typescript-eslint/no-base-to-string
       message = String(error);
     }
   }

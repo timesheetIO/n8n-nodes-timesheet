@@ -302,7 +302,7 @@ export const taskFields: INodeProperties[] = [
     default: '',
     placeholder: '2025-10-28T10:30:00+02:00',
     description:
-      'When the work started. Format: yyyy-MM-ddTHH:mm:ssZ (e.g., 2025-10-28T10:30:00+02:00)',
+      'When the work started. Format: yyyy-MM-ddTHH:mm:ssZ (e.g., 2025-10-28T10:30:00+02:00).',
   },
   {
     displayName: 'End Date Time',
@@ -318,7 +318,7 @@ export const taskFields: INodeProperties[] = [
     default: '',
     placeholder: '2025-10-28T10:30:00+02:00',
     description:
-      'When the work ended (must be after start time). Format: yyyy-MM-ddTHH:mm:ssZ (e.g., 2025-10-28T10:30:00+02:00)',
+      'When the work ended (must be after start time). Format: yyyy-MM-ddTHH:mm:ssZ (e.g., 2025-10-28T10:30:00+02:00).',
   },
   {
     displayName: 'Additional Fields',
@@ -366,7 +366,7 @@ export const taskFields: INodeProperties[] = [
       },
     },
     description:
-      'Important: If the task is not running, End Date Time is required and must be after Start Date Time.',
+      'Important: If the task is not running, End Date Time is required and must be after Start Date Time',
   },
   {
     displayName: 'Update Fields',
@@ -382,22 +382,18 @@ export const taskFields: INodeProperties[] = [
     },
     options: [
       {
-        displayName: 'Start Date Time',
-        name: 'startDateTime',
-        type: 'dateTime',
-        default: '',
-        placeholder: '2025-10-28T10:30:00+02:00',
-        description:
-          'Updated start time. Format: yyyy-MM-ddTHH:mm:ssZ (e.g., 2025-10-28T10:30:00+02:00)',
+        displayName: 'Billable',
+        name: 'billable',
+        type: 'boolean',
+        default: false,
+        description: 'Whether the task is billable',
       },
       {
-        displayName: 'End Date Time',
-        name: 'endDateTime',
-        type: 'dateTime',
-        default: '',
-        placeholder: '2025-10-28T10:30:00+02:00',
-        description:
-          'Updated end time (required for non-running tasks, must be after start time). Format: yyyy-MM-ddTHH:mm:ssZ (e.g., 2025-10-28T10:30:00+02:00)',
+        displayName: 'Billed',
+        name: 'billed',
+        type: 'boolean',
+        default: false,
+        description: 'Whether the task is billed',
       },
       {
         displayName: 'Description',
@@ -410,25 +406,29 @@ export const taskFields: INodeProperties[] = [
         },
       },
       {
-        displayName: 'Billable',
-        name: 'billable',
-        type: 'boolean',
-        default: false,
-        description: 'Updated billable status',
+        displayName: 'End Date Time',
+        name: 'endDateTime',
+        type: 'dateTime',
+        default: '',
+        placeholder: '2025-10-28T10:30:00+02:00',
+        description:
+          'Updated end time (required for non-running tasks, must be after start time). Format: yyyy-MM-ddTHH:mm:ssZ (e.g., 2025-10-28T10:30:00+02:00).',
       },
       {
         displayName: 'Paid',
         name: 'paid',
         type: 'boolean',
         default: false,
-        description: 'Mark as paid',
+        description: 'Whether the task is paid',
       },
       {
-        displayName: 'Billed',
-        name: 'billed',
-        type: 'boolean',
-        default: false,
-        description: 'Mark as billed',
+        displayName: 'Start Date Time',
+        name: 'startDateTime',
+        type: 'dateTime',
+        default: '',
+        placeholder: '2025-10-28T10:30:00+02:00',
+        description:
+          'Updated start time. Format: yyyy-MM-ddTHH:mm:ssZ (e.g., 2025-10-28T10:30:00+02:00).',
       },
     ],
   },
@@ -479,6 +479,52 @@ export const taskFields: INodeProperties[] = [
     },
     options: [
       {
+        displayName: 'Billing Status',
+        name: 'filter',
+        type: 'options',
+        options: [
+          {
+            name: 'All',
+            value: 'all',
+          },
+          {
+            name: 'Billable',
+            value: 'billable',
+          },
+          {
+            name: 'Billed',
+            value: 'billed',
+          },
+          {
+            name: 'Not Billable',
+            value: 'notBillable',
+          },
+          {
+            name: 'Outstanding',
+            value: 'outstanding',
+          },
+          {
+            name: 'Paid',
+            value: 'paid',
+          },
+          {
+            name: 'Unpaid',
+            value: 'unpaid',
+          },
+        ],
+        default: 'all',
+        description: 'Filter by billing/payment status',
+      },
+      {
+        displayName: 'End Date',
+        name: 'endDate',
+        type: 'dateTime',
+        default: '',
+        placeholder: '2025-10-28T10:30:00+02:00',
+        description:
+          'Filter tasks ending on or before this date. Format: yyyy-MM-ddTHH:mm:ssZ (e.g., 2025-10-28T10:30:00+02:00).',
+      },
+      {
         displayName: 'Project',
         name: 'projectId',
         type: 'resourceLocator',
@@ -502,61 +548,6 @@ export const taskFields: INodeProperties[] = [
           },
         ],
         description: 'Filter by project',
-      },
-      {
-        displayName: 'Start Date',
-        name: 'startDate',
-        type: 'dateTime',
-        default: '',
-        placeholder: '2025-10-28T10:30:00+02:00',
-        description:
-          'Filter tasks starting on or after this date. Format: yyyy-MM-ddTHH:mm:ssZ (e.g., 2025-10-28T10:30:00+02:00)',
-      },
-      {
-        displayName: 'End Date',
-        name: 'endDate',
-        type: 'dateTime',
-        default: '',
-        placeholder: '2025-10-28T10:30:00+02:00',
-        description:
-          'Filter tasks ending on or before this date. Format: yyyy-MM-ddTHH:mm:ssZ (e.g., 2025-10-28T10:30:00+02:00)',
-      },
-      {
-        displayName: 'Billing Status',
-        name: 'filter',
-        type: 'options',
-        options: [
-          {
-            name: 'All',
-            value: 'all',
-          },
-          {
-            name: 'Billable',
-            value: 'billable',
-          },
-          {
-            name: 'Not Billable',
-            value: 'notBillable',
-          },
-          {
-            name: 'Paid',
-            value: 'paid',
-          },
-          {
-            name: 'Unpaid',
-            value: 'unpaid',
-          },
-          {
-            name: 'Billed',
-            value: 'billed',
-          },
-          {
-            name: 'Outstanding',
-            value: 'outstanding',
-          },
-        ],
-        default: 'all',
-        description: 'Filter by billing/payment status',
       },
       {
         displayName: 'Sort By',
@@ -594,7 +585,15 @@ export const taskFields: INodeProperties[] = [
           },
         ],
         default: 'desc',
-        description: 'Sort order',
+      },
+      {
+        displayName: 'Start Date',
+        name: 'startDate',
+        type: 'dateTime',
+        default: '',
+        placeholder: '2025-10-28T10:30:00+02:00',
+        description:
+          'Filter tasks starting on or after this date. Format: yyyy-MM-ddTHH:mm:ssZ (e.g., 2025-10-28T10:30:00+02:00).',
       },
     ],
   },

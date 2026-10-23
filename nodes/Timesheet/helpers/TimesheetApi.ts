@@ -1,110 +1,69 @@
-import type {
-  IExecuteFunctions,
-  ILoadOptionsFunctions,
-  IHookFunctions,
-  IDataObject,
-} from 'n8n-workflow';
-import { TimesheetClient } from '@timesheet/sdk';
+import type { IExecuteFunctions, IHookFunctions, ILoadOptionsFunctions } from 'n8n-workflow';
+import { ApiClient, TimesheetClient, type ApiRequestContext } from '../api';
 
 const DEFAULT_BASE_URL = 'https://api.timesheet.io';
+const REPORTS_BASE_URL = 'https://reports.timesheet.io';
 
-interface TimesheetClientOptions {
-  apiKey?: string;
-  oauth2Token?: string;
-  baseUrl?: string;
+/**
+ * Credential type for a value of the node's Authentication parameter.
+ */
+function getCredentialType(authentication: string): string {
+  switch (authentication) {
+    case 'oAuth2':
+      return 'timesheetOAuth2Api';
+    case 'oAuth21':
+      return 'timesheetPkceOAuth2Api';
+    default:
+      return 'timesheetApi';
+  }
 }
 
 export class TimesheetApiClient {
-  private client: TimesheetClient;
-
-  constructor(options: TimesheetClientOptions) {
-    const baseUrl = options.baseUrl || DEFAULT_BASE_URL;
-
-    if (options.apiKey) {
-      this.client = new TimesheetClient({
-        baseUrl,
-        apiKey: options.apiKey,
-      });
-    } else if (options.oauth2Token) {
-      this.client = new TimesheetClient({
-        baseUrl,
-        oauth2Token: options.oauth2Token,
-      });
-    } else {
-      throw new Error('Either apiKey or oauth2Token must be provided');
-    }
-  }
+  constructor(private readonly client: TimesheetClient) {}
 
   /**
-   * Create client instance from IExecuteFunctions context
+   * Builds a client that signs requests with the credential selected in the node.
    */
+  static async create(
+    context: ApiRequestContext,
+    authentication: string,
+  ): Promise<TimesheetApiClient> {
+    const credentialType = getCredentialType(authentication);
+    const credentials = await context.getCredentials(credentialType);
+    const baseUrl = ((credentials.baseUrl as string) || DEFAULT_BASE_URL).replace(/\/+$/, '');
+
+    return new TimesheetApiClient(
+      new TimesheetClient(
+        new ApiClient(context, credentialType, baseUrl),
+        new ApiClient(context, credentialType, REPORTS_BASE_URL),
+      ),
+    );
+  }
+
   static async fromExecute(
     context: IExecuteFunctions,
     itemIndex: number,
   ): Promise<TimesheetApiClient> {
-    const authMode = context.getNodeParameter('authentication', itemIndex) as string;
-
-    if (authMode === 'apiKey') {
-      const credentials = await context.getCredentials('timesheetApi', itemIndex);
-      return new TimesheetApiClient({
-        baseUrl: (credentials.baseUrl as string) || undefined,
-        apiKey: credentials.apiKey as string,
-      });
-    }
-
-    // OAuth2
-    const credentials = await context.getCredentials('timesheetOAuth2Api', itemIndex);
-    const oauthToken = credentials.oauthTokenData as IDataObject;
-    const accessToken = oauthToken.access_token as string;
-
-    return new TimesheetApiClient({
-      baseUrl: (credentials.baseUrl as string) || undefined,
-      oauth2Token: accessToken,
-    });
+    const authentication = context.getNodeParameter('authentication', itemIndex) as string;
+    return TimesheetApiClient.create(context, authentication);
   }
 
   /**
-   * Create client instance from ILoadOptionsFunctions context
-   * (for dynamic dropdowns and resource locators)
-   * Only supports API Key authentication for load options.
+   * For dynamic dropdowns and resource locators.
    */
   static async fromLoadOptions(context: ILoadOptionsFunctions): Promise<TimesheetApiClient> {
-    const credentials = await context.getCredentials('timesheetApi');
-    return new TimesheetApiClient({
-      baseUrl: (credentials.baseUrl as string) || undefined,
-      apiKey: credentials.apiKey as string,
-    });
+    const authentication = context.getNodeParameter('authentication', 'apiKey') as string;
+    return TimesheetApiClient.create(context, authentication);
   }
 
   /**
-   * Create client instance from IHookFunctions context
-   * (for webhook triggers)
+   * For webhook lifecycle methods of the trigger node.
    */
   static async fromHook(context: IHookFunctions): Promise<TimesheetApiClient> {
-    const authMode = context.getNodeParameter('authentication', 0) as string;
-
-    if (authMode === 'apiKey') {
-      const credentials = await context.getCredentials('timesheetApi');
-      return new TimesheetApiClient({
-        baseUrl: (credentials.baseUrl as string) || undefined,
-        apiKey: credentials.apiKey as string,
-      });
-    }
-
-    // OAuth2
-    const credentials = await context.getCredentials('timesheetOAuth2Api');
-    const oauthToken = credentials.oauthTokenData as IDataObject;
-    const accessToken = oauthToken.access_token as string;
-
-    return new TimesheetApiClient({
-      baseUrl: (credentials.baseUrl as string) || undefined,
-      oauth2Token: accessToken,
-    });
+    const authentication = context.getNodeParameter('authentication', 0) as string;
+    return TimesheetApiClient.create(context, authentication);
   }
 
-  /**
-   * Get the underlying SDK client
-   */
   getClient(): TimesheetClient {
     return this.client;
   }

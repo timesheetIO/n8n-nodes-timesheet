@@ -1,7 +1,7 @@
 /**
  * Mock helpers for testing n8n node operations
  *
- * Mock data aligns with @timesheet/sdk types.
+ * Mock data aligns with the API models in nodes/Timesheet/api.
  */
 import { vi, type Mock } from 'vitest';
 import type { IExecuteFunctions, INode } from 'n8n-workflow';

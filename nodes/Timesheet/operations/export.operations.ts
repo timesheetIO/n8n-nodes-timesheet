@@ -6,7 +6,7 @@ import type {
   ExportReportTypesResponseData,
   ExportTemplateResponseData,
 } from '../types';
-import type { ExportFormat, ExportTemplate } from '@timesheet/sdk';
+import type { ExportFormat, ExportTemplate } from '../api';
 
 /**
  * Export operation handlers

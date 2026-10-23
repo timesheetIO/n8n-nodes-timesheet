@@ -46,12 +46,12 @@ export function formatDateTime(dateTime: string | number | Date | undefined): st
   } else if (dateTime instanceof Date) {
     date = dateTime;
   } else {
-    throw new Error('Invalid datetime format: unknown type');
+    throw new Error('Failed to format datetime: unknown type');
   }
 
   // Validate the date
   if (isNaN(date.getTime())) {
-    throw new Error('Invalid datetime value');
+    throw new Error('Failed to format datetime: Invalid datetime value');
   }
 
   // Convert to explicit timezone offset using local timezone
@@ -119,15 +119,5 @@ export function formatDate(dateStr: string | undefined): string | undefined {
  * This is the main function to use in operation handlers
  */
 export function normalizeDateTime(value: string | number | Date | undefined): string | undefined {
-  if (!value) {
-    return undefined;
-  }
-
-  try {
-    return formatDateTime(value);
-  } catch (error) {
-    throw new Error(
-      `Failed to format datetime: ${error instanceof Error ? error.message : 'Unknown error'}`,
-    );
-  }
+  return formatDateTime(value);
 }

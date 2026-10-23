@@ -79,36 +79,6 @@ export const webhookFields: INodeProperties[] = [
     },
     options: [
       {
-        name: 'Timer Start',
-        value: 'timer.start',
-        description: 'Triggered when a timer is started',
-      },
-      {
-        name: 'Timer Stop',
-        value: 'timer.stop',
-        description: 'Triggered when a timer is stopped',
-      },
-      {
-        name: 'Timer Pause',
-        value: 'timer.pause',
-        description: 'Triggered when a timer is paused',
-      },
-      {
-        name: 'Timer Resume',
-        value: 'timer.resume',
-        description: 'Triggered when a timer is resumed',
-      },
-      {
-        name: 'Task Create',
-        value: 'task.create',
-        description: 'Triggered when a task is created',
-      },
-      {
-        name: 'Task Update',
-        value: 'task.update',
-        description: 'Triggered when a task is updated',
-      },
-      {
         name: 'Project Create',
         value: 'project.create',
         description: 'Triggered when a project is created',
@@ -119,24 +89,14 @@ export const webhookFields: INodeProperties[] = [
         description: 'Triggered when a project is updated',
       },
       {
-        name: 'Team Create',
-        value: 'team.create',
-        description: 'Triggered when a team is created',
+        name: 'Rate Create',
+        value: 'rate.create',
+        description: 'Triggered when a rate is created',
       },
       {
-        name: 'Team Update',
-        value: 'team.update',
-        description: 'Triggered when a team is updated',
-      },
-      {
-        name: 'Todo Create',
-        value: 'todo.create',
-        description: 'Triggered when a todo is created',
-      },
-      {
-        name: 'Todo Update',
-        value: 'todo.update',
-        description: 'Triggered when a todo is updated',
+        name: 'Rate Update',
+        value: 'rate.update',
+        description: 'Triggered when a rate is updated',
       },
       {
         name: 'Tag Create',
@@ -149,14 +109,54 @@ export const webhookFields: INodeProperties[] = [
         description: 'Triggered when a tag is updated',
       },
       {
-        name: 'Rate Create',
-        value: 'rate.create',
-        description: 'Triggered when a rate is created',
+        name: 'Task Create',
+        value: 'task.create',
+        description: 'Triggered when a task is created',
       },
       {
-        name: 'Rate Update',
-        value: 'rate.update',
-        description: 'Triggered when a rate is updated',
+        name: 'Task Update',
+        value: 'task.update',
+        description: 'Triggered when a task is updated',
+      },
+      {
+        name: 'Team Create',
+        value: 'team.create',
+        description: 'Triggered when a team is created',
+      },
+      {
+        name: 'Team Update',
+        value: 'team.update',
+        description: 'Triggered when a team is updated',
+      },
+      {
+        name: 'Timer Pause',
+        value: 'timer.pause',
+        description: 'Triggered when a timer is paused',
+      },
+      {
+        name: 'Timer Resume',
+        value: 'timer.resume',
+        description: 'Triggered when a timer is resumed',
+      },
+      {
+        name: 'Timer Start',
+        value: 'timer.start',
+        description: 'Triggered when a timer is started',
+      },
+      {
+        name: 'Timer Stop',
+        value: 'timer.stop',
+        description: 'Triggered when a timer is stopped',
+      },
+      {
+        name: 'Todo Create',
+        value: 'todo.create',
+        description: 'Triggered when a todo is created',
+      },
+      {
+        name: 'Todo Update',
+        value: 'todo.update',
+        description: 'Triggered when a todo is updated',
       },
     ],
     default: 'timer.start',
@@ -252,30 +252,6 @@ export const webhookFields: INodeProperties[] = [
         type: 'options',
         options: [
           {
-            name: 'Timer Start',
-            value: 'timer.start',
-          },
-          {
-            name: 'Timer Stop',
-            value: 'timer.stop',
-          },
-          {
-            name: 'Timer Pause',
-            value: 'timer.pause',
-          },
-          {
-            name: 'Timer Resume',
-            value: 'timer.resume',
-          },
-          {
-            name: 'Task Create',
-            value: 'task.create',
-          },
-          {
-            name: 'Task Update',
-            value: 'task.update',
-          },
-          {
             name: 'Project Create',
             value: 'project.create',
           },
@@ -284,20 +260,12 @@ export const webhookFields: INodeProperties[] = [
             value: 'project.update',
           },
           {
-            name: 'Team Create',
-            value: 'team.create',
+            name: 'Rate Create',
+            value: 'rate.create',
           },
           {
-            name: 'Team Update',
-            value: 'team.update',
-          },
-          {
-            name: 'Todo Create',
-            value: 'todo.create',
-          },
-          {
-            name: 'Todo Update',
-            value: 'todo.update',
+            name: 'Rate Update',
+            value: 'rate.update',
           },
           {
             name: 'Tag Create',
@@ -308,12 +276,44 @@ export const webhookFields: INodeProperties[] = [
             value: 'tag.update',
           },
           {
-            name: 'Rate Create',
-            value: 'rate.create',
+            name: 'Task Create',
+            value: 'task.create',
           },
           {
-            name: 'Rate Update',
-            value: 'rate.update',
+            name: 'Task Update',
+            value: 'task.update',
+          },
+          {
+            name: 'Team Create',
+            value: 'team.create',
+          },
+          {
+            name: 'Team Update',
+            value: 'team.update',
+          },
+          {
+            name: 'Timer Pause',
+            value: 'timer.pause',
+          },
+          {
+            name: 'Timer Resume',
+            value: 'timer.resume',
+          },
+          {
+            name: 'Timer Start',
+            value: 'timer.start',
+          },
+          {
+            name: 'Timer Stop',
+            value: 'timer.stop',
+          },
+          {
+            name: 'Todo Create',
+            value: 'todo.create',
+          },
+          {
+            name: 'Todo Update',
+            value: 'todo.update',
           },
         ],
         default: 'timer.start',
@@ -408,30 +408,6 @@ export const webhookFields: INodeProperties[] = [
         type: 'options',
         options: [
           {
-            name: 'Timer Start',
-            value: 'timer.start',
-          },
-          {
-            name: 'Timer Stop',
-            value: 'timer.stop',
-          },
-          {
-            name: 'Timer Pause',
-            value: 'timer.pause',
-          },
-          {
-            name: 'Timer Resume',
-            value: 'timer.resume',
-          },
-          {
-            name: 'Task Create',
-            value: 'task.create',
-          },
-          {
-            name: 'Task Update',
-            value: 'task.update',
-          },
-          {
             name: 'Project Create',
             value: 'project.create',
           },
@@ -440,20 +416,12 @@ export const webhookFields: INodeProperties[] = [
             value: 'project.update',
           },
           {
-            name: 'Team Create',
-            value: 'team.create',
+            name: 'Rate Create',
+            value: 'rate.create',
           },
           {
-            name: 'Team Update',
-            value: 'team.update',
-          },
-          {
-            name: 'Todo Create',
-            value: 'todo.create',
-          },
-          {
-            name: 'Todo Update',
-            value: 'todo.update',
+            name: 'Rate Update',
+            value: 'rate.update',
           },
           {
             name: 'Tag Create',
@@ -464,12 +432,44 @@ export const webhookFields: INodeProperties[] = [
             value: 'tag.update',
           },
           {
-            name: 'Rate Create',
-            value: 'rate.create',
+            name: 'Task Create',
+            value: 'task.create',
           },
           {
-            name: 'Rate Update',
-            value: 'rate.update',
+            name: 'Task Update',
+            value: 'task.update',
+          },
+          {
+            name: 'Team Create',
+            value: 'team.create',
+          },
+          {
+            name: 'Team Update',
+            value: 'team.update',
+          },
+          {
+            name: 'Timer Pause',
+            value: 'timer.pause',
+          },
+          {
+            name: 'Timer Resume',
+            value: 'timer.resume',
+          },
+          {
+            name: 'Timer Start',
+            value: 'timer.start',
+          },
+          {
+            name: 'Timer Stop',
+            value: 'timer.stop',
+          },
+          {
+            name: 'Todo Create',
+            value: 'todo.create',
+          },
+          {
+            name: 'Todo Update',
+            value: 'todo.update',
           },
         ],
         default: 'timer.start',

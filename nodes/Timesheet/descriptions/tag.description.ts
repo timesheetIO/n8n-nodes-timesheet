@@ -52,32 +52,6 @@ export const tagFields: INodeProperties[] = [
   //         tag:create
   // ----------------------------------
   {
-    displayName: 'Team',
-    name: 'teamId',
-    type: 'resourceLocator',
-    default: { mode: 'list', value: '' },
-    description:
-      'Team this tag belongs to (required when teams are activated in your profile, leave empty otherwise)',
-    modes: [
-      {
-        displayName: 'From List',
-        name: 'list',
-        type: 'list',
-        placeholder: 'Select a team...',
-        typeOptions: {
-          searchListMethod: 'searchTeams',
-          searchable: true,
-        },
-      },
-      {
-        displayName: 'By ID',
-        name: 'id',
-        type: 'string',
-        placeholder: 'team_id',
-      },
-    ],
-  },
-  {
     displayName: 'Name',
     name: 'name',
     type: 'string',
@@ -110,6 +84,32 @@ export const tagFields: INodeProperties[] = [
         type: 'number',
         default: 0,
         description: 'Color code for the tag (0-999)',
+      },
+      {
+        displayName: 'Team',
+        name: 'teamId',
+        type: 'resourceLocator',
+        default: { mode: 'list', value: '' },
+        description:
+          'Team this tag belongs to (required when teams are activated in your profile, leave empty otherwise)',
+        modes: [
+          {
+            displayName: 'From List',
+            name: 'list',
+            type: 'list',
+            placeholder: 'Select a team...',
+            typeOptions: {
+              searchListMethod: 'searchTeams',
+              searchable: true,
+            },
+          },
+          {
+            displayName: 'By ID',
+            name: 'id',
+            type: 'string',
+            placeholder: 'team_id',
+          },
+        ],
       },
     ],
   },
@@ -227,7 +227,7 @@ export const tagFields: INodeProperties[] = [
         name: 'archived',
         type: 'boolean',
         default: false,
-        description: 'Include archived tags',
+        description: 'Whether to include archived tags',
       },
       {
         displayName: 'Sort',

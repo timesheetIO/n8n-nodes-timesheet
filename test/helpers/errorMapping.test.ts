@@ -2,7 +2,7 @@
  * Tests for error mapping helper
  */
 import { describe, it, expect } from 'vitest';
-import { NodeOperationError } from 'n8n-workflow';
+import { NodeApiError, NodeOperationError, type JsonObject } from 'n8n-workflow';
 import { mapTimesheetError } from '../../nodes/Timesheet/helpers/errorMapping';
 
 const mockNode = {
@@ -147,6 +147,41 @@ describe('Error Mapping', () => {
     it('should handle null or undefined errors', () => {
       expect(() => mapTimesheetError(null, mockNode, 0)).toThrow(NodeOperationError);
       expect(() => mapTimesheetError(undefined, mockNode, 0)).toThrow('Unknown error occurred');
+    });
+
+    // Requests sent through n8n's request helper reject with NodeApiError
+    describe('NodeApiError from the n8n request helper', () => {
+      const apiError = (status: number, data: JsonObject) =>
+        new NodeApiError(mockNode, { response: { status, data } } as unknown as JsonObject);
+
+      it('should map 403 to the permission message with the API detail', () => {
+        const error = apiError(403, { message: 'Requires manager role' });
+
+        try {
+          mapTimesheetError(error, mockNode, 0);
+          expect.fail('should throw');
+        } catch (err) {
+          expect(err).toBeInstanceOf(NodeOperationError);
+          expect((err as NodeOperationError).message).toContain('You do not have permission');
+          expect((err as NodeOperationError).description).toBe('Requires manager role');
+        }
+      });
+
+      it('should map 400 validation errors with field details', () => {
+        const error = apiError(400, { errors: [{ field: 'name', message: 'is required' }] });
+
+        expect(() => mapTimesheetError(error, mockNode, 0)).toThrow(
+          'Validation error: name: is required',
+        );
+      });
+
+      it('should use the API message for other statuses', () => {
+        const error = apiError(500, { message: 'Database unavailable' });
+
+        expect(() => mapTimesheetError(error, mockNode, 0)).toThrow(
+          'API Error (500): Database unavailable',
+        );
+      });
     });
 
     it('should include item index in error', () => {

@@ -1,7 +1,7 @@
-import type { ICredentialTestRequest, ICredentialType, INodeProperties } from 'n8n-workflow';
+import type { Icon, ICredentialTestRequest, ICredentialType, INodeProperties } from 'n8n-workflow';
 
 /**
- * Timesheet OAuth 2.1 API Credentials
+ * Timesheet PKCE OAuth2 API Credentials
  *
  * Implements OAuth 2.1 authentication with PKCE (Proof Key for Code Exchange).
  *
@@ -12,10 +12,11 @@ import type { ICredentialTestRequest, ICredentialType, INodeProperties } from 'n
  *
  * This credential uses n8n's built-in PKCE grant type support.
  */
-export class TimesheetOAuth21Api implements ICredentialType {
-  name = 'timesheetOAuth21Api';
+export class TimesheetPkceOAuth2Api implements ICredentialType {
+  name = 'timesheetPkceOAuth2Api';
   extends = ['oAuth2Api'];
-  displayName = 'Timesheet OAuth 2.1 API (PKCE)';
+  displayName = 'Timesheet PKCE OAuth2 API';
+  icon: Icon = { light: 'file:../icons/timesheet.svg', dark: 'file:../icons/timesheet.dark.svg' };
   documentationUrl = 'https://api.timesheet.io/docs/oauth21';
   properties: INodeProperties[] = [
     {
@@ -64,7 +65,7 @@ export class TimesheetOAuth21Api implements ICredentialType {
       default: 'https://api.timesheet.io',
       required: false,
       description:
-        'Base URL for API requests (default: https://api.timesheet.io - SDK will append /v1 automatically)',
+        'Base URL for API requests (default: https://api.timesheet.io, /v1 is appended automatically)',
     },
   ];
 

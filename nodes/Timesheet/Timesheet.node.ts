@@ -8,8 +8,8 @@ import type {
   INodeTypeDescription,
   IDataObject,
 } from 'n8n-workflow';
-import { NodeOperationError } from 'n8n-workflow';
-import type { Project, Tag, Team, Rate, Organization } from '@timesheet/sdk';
+import { NodeConnectionTypes, NodeOperationError } from 'n8n-workflow';
+import type { Project, Tag, Team, Rate, Organization } from './api';
 
 import { TimesheetApiClient } from './helpers/TimesheetApi';
 import { mapTimesheetError } from './helpers/errorMapping';
@@ -187,7 +187,7 @@ export class Timesheet implements INodeType {
   description: INodeTypeDescription = {
     displayName: 'Timesheet',
     name: 'timesheet',
-    icon: 'file:timesheet.svg',
+    icon: { light: 'file:../../icons/timesheet.svg', dark: 'file:../../icons/timesheet.dark.svg' },
     group: ['transform'],
     version: 1,
     subtitle: '={{$parameter["resource"] + ": " + $parameter["operation"]}}',
@@ -195,8 +195,9 @@ export class Timesheet implements INodeType {
     defaults: {
       name: 'Timesheet',
     },
-    inputs: ['main'],
-    outputs: ['main'],
+    usableAsTool: true,
+    inputs: [NodeConnectionTypes.Main],
+    outputs: [NodeConnectionTypes.Main],
     credentials: [
       {
         name: 'timesheetApi',
@@ -217,7 +218,7 @@ export class Timesheet implements INodeType {
         },
       },
       {
-        name: 'timesheetOAuth21Api',
+        name: 'timesheetPkceOAuth2Api',
         required: true,
         displayOptions: {
           show: {
@@ -254,80 +255,16 @@ export class Timesheet implements INodeType {
         noDataExpression: true,
         options: [
           {
-            name: 'Timer',
-            value: 'timer',
-          },
-          {
-            name: 'Project',
-            value: 'project',
-          },
-          {
-            name: 'Task',
-            value: 'task',
-          },
-          {
-            name: 'Tag',
-            value: 'tag',
-          },
-          {
-            name: 'Rate',
-            value: 'rate',
-          },
-          {
-            name: 'Profile',
-            value: 'profile',
-          },
-          {
-            name: 'Settings',
-            value: 'settings',
-          },
-          {
-            name: 'Webhook',
-            value: 'webhook',
-          },
-          {
-            name: 'Export',
-            value: 'export',
-          },
-          {
-            name: 'Report',
-            value: 'report',
-          },
-          {
-            name: 'Expense',
-            value: 'expense',
-          },
-          {
-            name: 'Note',
-            value: 'note',
-          },
-          {
-            name: 'Pause',
-            value: 'pause',
-          },
-          {
-            name: 'Todo',
-            value: 'todo',
-          },
-          {
-            name: 'Team',
-            value: 'team',
-          },
-          {
-            name: 'Automation',
-            value: 'automation',
-          },
-          {
-            name: 'Organization',
-            value: 'organization',
+            name: 'Absence',
+            value: 'absence',
           },
           {
             name: 'Absence Type',
             value: 'absenceType',
           },
           {
-            name: 'Absence',
-            value: 'absence',
+            name: 'Automation',
+            value: 'automation',
           },
           {
             name: 'Contract',
@@ -340,6 +277,70 @@ export class Timesheet implements INodeType {
           {
             name: 'Document',
             value: 'document',
+          },
+          {
+            name: 'Expense',
+            value: 'expense',
+          },
+          {
+            name: 'Export',
+            value: 'export',
+          },
+          {
+            name: 'Note',
+            value: 'note',
+          },
+          {
+            name: 'Organization',
+            value: 'organization',
+          },
+          {
+            name: 'Pause',
+            value: 'pause',
+          },
+          {
+            name: 'Profile',
+            value: 'profile',
+          },
+          {
+            name: 'Project',
+            value: 'project',
+          },
+          {
+            name: 'Rate',
+            value: 'rate',
+          },
+          {
+            name: 'Report',
+            value: 'report',
+          },
+          {
+            name: 'Setting',
+            value: 'settings',
+          },
+          {
+            name: 'Tag',
+            value: 'tag',
+          },
+          {
+            name: 'Task',
+            value: 'task',
+          },
+          {
+            name: 'Team',
+            value: 'team',
+          },
+          {
+            name: 'Timer',
+            value: 'timer',
+          },
+          {
+            name: 'Todo',
+            value: 'todo',
+          },
+          {
+            name: 'Webhook',
+            value: 'webhook',
           },
         ],
         default: 'timer',

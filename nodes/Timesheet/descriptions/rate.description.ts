@@ -52,32 +52,6 @@ export const rateFields: INodeProperties[] = [
   //         rate:create
   // ----------------------------------
   {
-    displayName: 'Team',
-    name: 'teamId',
-    type: 'resourceLocator',
-    default: { mode: 'list', value: '' },
-    description:
-      'Team this rate belongs to (required when teams are activated in your profile, leave empty otherwise)',
-    modes: [
-      {
-        displayName: 'From List',
-        name: 'list',
-        type: 'list',
-        placeholder: 'Select a team...',
-        typeOptions: {
-          searchListMethod: 'searchTeams',
-          searchable: true,
-        },
-      },
-      {
-        displayName: 'By ID',
-        name: 'id',
-        type: 'string',
-        placeholder: 'team_id',
-      },
-    ],
-  },
-  {
     displayName: 'Title',
     name: 'title',
     type: 'string',
@@ -138,6 +112,32 @@ export const rateFields: INodeProperties[] = [
         type: 'boolean',
         default: false,
         description: 'Whether the rate is archived',
+      },
+      {
+        displayName: 'Team',
+        name: 'teamId',
+        type: 'resourceLocator',
+        default: { mode: 'list', value: '' },
+        description:
+          'Team this rate belongs to (required when teams are activated in your profile, leave empty otherwise)',
+        modes: [
+          {
+            displayName: 'From List',
+            name: 'list',
+            type: 'list',
+            placeholder: 'Select a team...',
+            typeOptions: {
+              searchListMethod: 'searchTeams',
+              searchable: true,
+            },
+          },
+          {
+            displayName: 'By ID',
+            name: 'id',
+            type: 'string',
+            placeholder: 'team_id',
+          },
+        ],
       },
     ],
   },
@@ -255,7 +255,7 @@ export const rateFields: INodeProperties[] = [
         name: 'archived',
         type: 'boolean',
         default: false,
-        description: 'Include archived rates in results',
+        description: 'Whether to include archived rates in the results',
       },
       {
         displayName: 'Sort',
@@ -329,34 +329,6 @@ export const rateFields: INodeProperties[] = [
     },
     options: [
       {
-        displayName: 'Title',
-        name: 'title',
-        type: 'string',
-        default: '',
-        description: 'Updated title of the rate',
-      },
-      {
-        displayName: 'Factor',
-        name: 'factor',
-        type: 'number',
-        default: 1.0,
-        description: 'Updated multiplier factor for the rate',
-      },
-      {
-        displayName: 'Extra',
-        name: 'extra',
-        type: 'number',
-        default: 0,
-        description: 'Updated additional amount',
-      },
-      {
-        displayName: 'Enabled',
-        name: 'enabled',
-        type: 'boolean',
-        default: true,
-        description: 'Whether the rate is enabled',
-      },
-      {
         displayName: 'Archived',
         name: 'archived',
         type: 'boolean',
@@ -369,6 +341,34 @@ export const rateFields: INodeProperties[] = [
         type: 'boolean',
         default: false,
         description: 'Whether the rate is deleted',
+      },
+      {
+        displayName: 'Enabled',
+        name: 'enabled',
+        type: 'boolean',
+        default: true,
+        description: 'Whether the rate is enabled',
+      },
+      {
+        displayName: 'Extra',
+        name: 'extra',
+        type: 'number',
+        default: 0,
+        description: 'Updated additional amount',
+      },
+      {
+        displayName: 'Factor',
+        name: 'factor',
+        type: 'number',
+        default: 1.0,
+        description: 'Updated multiplier factor for the rate',
+      },
+      {
+        displayName: 'Title',
+        name: 'title',
+        type: 'string',
+        default: '',
+        description: 'Updated title of the rate',
       },
     ],
   },

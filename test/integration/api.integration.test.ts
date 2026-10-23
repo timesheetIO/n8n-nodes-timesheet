@@ -7,10 +7,52 @@
  * Run with: TIMESHEET_API_KEY=your_key npm run test:integration
  */
 import { describe, it, expect, beforeAll, afterAll, afterEach } from 'vitest';
-import { TimesheetClient } from '@timesheet/sdk';
+import type { IHttpRequestOptions } from 'n8n-workflow';
+import type { TimesheetClient } from '../../nodes/Timesheet/api';
+import { TimesheetApiClient } from '../../nodes/Timesheet/helpers/TimesheetApi';
 
 const API_KEY = process.env.TIMESHEET_API_KEY;
 const BASE_URL = process.env.TIMESHEET_BASE_URL || 'https://api.timesheet.io';
+
+/**
+ * Stand-in for the n8n context the node's client runs in. Requests go out with fetch,
+ * signed the way the timesheetApi credential signs them.
+ */
+function createApiKeyContext() {
+  async function httpRequestWithAuthentication(
+    _credentialType: string,
+    options: IHttpRequestOptions,
+  ) {
+    const url = new URL(options.url);
+    for (const [key, value] of Object.entries(options.qs ?? {})) {
+      if (value !== undefined) url.searchParams.set(key, String(value));
+    }
+    const isForm = options.body instanceof FormData;
+    const hasJsonBody = options.body !== undefined && !isForm;
+    const response = await fetch(url, {
+      method: options.method,
+      headers: {
+        Authorization: `ApiKey ${API_KEY}`,
+        ...(hasJsonBody ? { 'Content-Type': 'application/json' } : {}),
+        ...(options.headers as Record<string, string>),
+      },
+      body: hasJsonBody ? JSON.stringify(options.body) : (options.body as FormData | undefined),
+    });
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}: ${await response.text()}`);
+    }
+    if (options.encoding === 'arraybuffer') return Buffer.from(await response.arrayBuffer());
+    const text = await response.text();
+    if (options.encoding === 'text') return text;
+    return text ? JSON.parse(text) : undefined;
+  }
+
+  return {
+    getNodeParameter: () => 'apiKey',
+    getCredentials: async () => ({ baseUrl: BASE_URL, apiKey: API_KEY }),
+    helpers: { httpRequestWithAuthentication },
+  };
+}
 
 // Skip all tests if no API key provided
 const describeIf = API_KEY ? describe : describe.skip;
@@ -21,11 +63,9 @@ describeIf('Timesheet API Integration', () => {
   let testTagId: string | null = null;
   let testTaskId: string | null = null;
 
-  beforeAll(() => {
-    client = new TimesheetClient({
-      baseUrl: BASE_URL,
-      apiKey: API_KEY!,
-    });
+  beforeAll(async () => {
+    const apiClient = await TimesheetApiClient.fromExecute(createApiKeyContext() as any, 0);
+    client = apiClient.getClient();
   });
 
   afterAll(async () => {

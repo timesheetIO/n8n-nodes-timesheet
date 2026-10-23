@@ -1,5 +1,6 @@
 import type {
   IAuthenticateGeneric,
+  Icon,
   ICredentialTestRequest,
   ICredentialType,
   INodeProperties,
@@ -8,6 +9,7 @@ import type {
 export class TimesheetApi implements ICredentialType {
   name = 'timesheetApi';
   displayName = 'Timesheet API';
+  icon: Icon = { light: 'file:../icons/timesheet.svg', dark: 'file:../icons/timesheet.dark.svg' };
   documentationUrl = 'https://api.timesheet.io';
   properties: INodeProperties[] = [
     {
@@ -27,7 +29,7 @@ export class TimesheetApi implements ICredentialType {
       default: 'https://api.timesheet.io',
       required: false,
       description:
-        'Base URL for API requests (default: https://api.timesheet.io - SDK will append /v1 automatically)',
+        'Base URL for API requests (default: https://api.timesheet.io, /v1 is appended automatically)',
     },
   ];
 

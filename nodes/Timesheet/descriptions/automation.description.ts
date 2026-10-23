@@ -126,14 +126,17 @@ export const automationFields: INodeProperties[] = [
       {
         name: 'Start',
         value: 0,
+        action: 'Start an automation',
       },
       {
         name: 'Stop',
         value: 1,
+        action: 'Stop an automation',
       },
       {
         name: 'Pause',
         value: 2,
+        action: 'Pause an automation',
       },
     ],
     default: 0,

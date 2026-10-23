@@ -196,10 +196,6 @@ tail -f ~/.n8n/n8n.log
 - Check that the API key is active at https://my.timesheet.io/development
 - Test the credential in n8n
 
-#### "Module not found: @timesheet/sdk"
-- Run `npm install` in the n8n-nodes-timesheet directory
-- The SDK should be listed in dependencies
-
 ## Next Steps
 
 1. **Add More Resources**: Implement Tag, Rate, Team, Expense resources

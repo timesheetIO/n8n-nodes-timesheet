@@ -13,16 +13,10 @@ export const timerOperations: INodeProperties[] = [
     },
     options: [
       {
-        name: 'Start',
-        value: 'start',
-        description: 'Start tracking time on a project',
-        action: 'Start timer',
-      },
-      {
-        name: 'Stop',
-        value: 'stop',
-        description: 'Stop the currently running timer',
-        action: 'Stop timer',
+        name: 'Get Status',
+        value: 'status',
+        description: 'Get current timer status',
+        action: 'Get timer status',
       },
       {
         name: 'Pause',
@@ -37,10 +31,16 @@ export const timerOperations: INodeProperties[] = [
         action: 'Resume timer',
       },
       {
-        name: 'Get Status',
-        value: 'status',
-        description: 'Get current timer status',
-        action: 'Get timer status',
+        name: 'Start',
+        value: 'start',
+        description: 'Start tracking time on a project',
+        action: 'Start timer',
+      },
+      {
+        name: 'Stop',
+        value: 'stop',
+        description: 'Stop the currently running timer',
+        action: 'Stop timer',
       },
       {
         name: 'Update',
@@ -109,7 +109,7 @@ export const timerFields: INodeProperties[] = [
     },
     placeholder: '2025-10-28T10:30:00+02:00',
     description:
-      'When to start the timer (defaults to now if not specified). Format: yyyy-MM-ddTHH:mm:ssZ (e.g., 2025-10-28T10:30:00+02:00)',
+      'When to start the timer (defaults to now if not specified). Format: yyyy-MM-ddTHH:mm:ssZ (e.g., 2025-10-28T10:30:00+02:00).',
   },
 
   // Stop operation fields
@@ -126,7 +126,7 @@ export const timerFields: INodeProperties[] = [
     },
     placeholder: '2025-10-28T10:30:00+02:00',
     description:
-      'When to stop/resume the timer (defaults to now if not specified). Format: yyyy-MM-ddTHH:mm:ssZ (e.g., 2025-10-28T10:30:00+02:00)',
+      'When to stop/resume the timer (defaults to now if not specified). Format: yyyy-MM-ddTHH:mm:ssZ (e.g., 2025-10-28T10:30:00+02:00).',
   },
 
   // Pause operation fields
@@ -143,7 +143,7 @@ export const timerFields: INodeProperties[] = [
     },
     placeholder: '2025-10-28T10:30:00+02:00',
     description:
-      'When the pause started (defaults to now if not specified). Format: yyyy-MM-ddTHH:mm:ssZ (e.g., 2025-10-28T10:30:00+02:00)',
+      'When the pause started (defaults to now if not specified). Format: yyyy-MM-ddTHH:mm:ssZ (e.g., 2025-10-28T10:30:00+02:00).',
   },
 
   // Status operation fields
@@ -159,7 +159,7 @@ export const timerFields: INodeProperties[] = [
       },
     },
     description:
-      'Returns the current timer status including project information, duration, and running state.',
+      'Returns the current timer status including project information, duration, and running state',
   },
 
   // Update operation fields
@@ -177,6 +177,13 @@ export const timerFields: INodeProperties[] = [
     },
     options: [
       {
+        displayName: 'Billable',
+        name: 'billable',
+        type: 'boolean',
+        default: false,
+        description: 'Whether this time should be billed to the client',
+      },
+      {
         displayName: 'Description',
         name: 'description',
         type: 'string',
@@ -187,21 +194,15 @@ export const timerFields: INodeProperties[] = [
         },
       },
       {
-        displayName: 'Tags',
-        name: 'tags',
-        type: 'multiOptions',
-        default: [],
-        description: 'Tags to categorize this task',
+        displayName: 'Feeling',
+        name: 'feeling',
+        type: 'number',
+        default: 3,
         typeOptions: {
-          loadOptionsMethod: 'getTags',
+          minValue: 1,
+          maxValue: 5,
         },
-      },
-      {
-        displayName: 'Billable',
-        name: 'billable',
-        type: 'boolean',
-        default: false,
-        description: 'Whether this time should be billed to the client',
+        description: 'Mood or satisfaction rating (1=poor, 5=excellent)',
       },
       {
         displayName: 'Location',
@@ -218,15 +219,15 @@ export const timerFields: INodeProperties[] = [
         description: 'Physical location where work ended',
       },
       {
-        displayName: 'Feeling',
-        name: 'feeling',
-        type: 'number',
-        default: 3,
+        displayName: 'Tag Names or IDs',
+        name: 'tags',
+        type: 'multiOptions',
+        default: [],
+        description:
+          'Tags to categorize this task. Choose from the list, or specify IDs using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
         typeOptions: {
-          minValue: 1,
-          maxValue: 5,
+          loadOptionsMethod: 'getTags',
         },
-        description: 'Mood or satisfaction rating (1=poor, 5=excellent)',
       },
     ],
   },

@@ -13,16 +13,16 @@ export const reportOperations: INodeProperties[] = [
     },
     options: [
       {
-        name: 'Get Document Report',
-        value: 'getDocumentReport',
-        description: 'Get document report data (invoice/timesheet)',
-        action: 'Get document report data',
-      },
-      {
         name: 'Get Document PDF',
         value: 'getDocumentPdf',
         description: 'Generate and download a document PDF',
         action: 'Get document PDF',
+      },
+      {
+        name: 'Get Document Report',
+        value: 'getDocumentReport',
+        description: 'Get document report data (invoice/timesheet)',
+        action: 'Get document report data',
       },
       {
         name: 'Get Document XML',
@@ -31,16 +31,10 @@ export const reportOperations: INodeProperties[] = [
         action: 'Get document XML',
       },
       {
-        name: 'Get Task Report',
-        value: 'getTaskReport',
-        description: 'Get task report data',
-        action: 'Get task report data',
-      },
-      {
-        name: 'Get Task PDF',
-        value: 'getTaskPdf',
-        description: 'Generate and download a task PDF',
-        action: 'Get task PDF',
+        name: 'Get Expense PDF',
+        value: 'getExpensePdf',
+        description: 'Generate and download an expense PDF',
+        action: 'Get expense PDF',
       },
       {
         name: 'Get Expense Report',
@@ -49,10 +43,10 @@ export const reportOperations: INodeProperties[] = [
         action: 'Get expense report data',
       },
       {
-        name: 'Get Expense PDF',
-        value: 'getExpensePdf',
-        description: 'Generate and download an expense PDF',
-        action: 'Get expense PDF',
+        name: 'Get Note PDF',
+        value: 'getNotePdf',
+        description: 'Generate and download a note PDF',
+        action: 'Get note PDF',
       },
       {
         name: 'Get Note Report',
@@ -61,10 +55,16 @@ export const reportOperations: INodeProperties[] = [
         action: 'Get note report data',
       },
       {
-        name: 'Get Note PDF',
-        value: 'getNotePdf',
-        description: 'Generate and download a note PDF',
-        action: 'Get note PDF',
+        name: 'Get Task PDF',
+        value: 'getTaskPdf',
+        description: 'Generate and download a task PDF',
+        action: 'Get task PDF',
+      },
+      {
+        name: 'Get Task Report',
+        value: 'getTaskReport',
+        description: 'Get task report data',
+        action: 'Get task report data',
       },
     ],
     default: 'getDocumentReport',
@@ -148,7 +148,7 @@ export const reportFields: INodeProperties[] = [
         operation: ['getDocumentPdf', 'getTaskPdf', 'getExpensePdf', 'getNotePdf'],
       },
     },
-    // eslint-disable-next-line n8n-nodes-base/node-param-description-miscased-id
+
     description:
       'PDF data will be returned as base64 encoded string. You can use this with the "Convert to File" node to save as a file.',
   },
@@ -166,6 +166,6 @@ export const reportFields: INodeProperties[] = [
       },
     },
     description:
-      'Returns e-invoice XML format based on document settings (Zugferd/XRechnung, ebInterface, or plain XML).',
+      'Returns e-invoice XML format based on document settings (Zugferd/XRechnung, ebInterface, or plain XML)',
   },
 ];

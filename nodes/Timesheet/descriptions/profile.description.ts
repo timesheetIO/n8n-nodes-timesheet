@@ -44,7 +44,7 @@ export const profileFields: INodeProperties[] = [
         operation: ['get'],
       },
     },
-    description: 'Returns your user profile including email, name, image, and account settings.',
+    description: 'Returns your user profile including email, name, image, and account settings',
   },
 
   // ----------------------------------
@@ -67,6 +67,7 @@ export const profileFields: INodeProperties[] = [
         displayName: 'Email',
         name: 'email',
         type: 'string',
+        placeholder: 'name@email.com',
         default: '',
         description: 'User email address',
       },
@@ -78,18 +79,18 @@ export const profileFields: INodeProperties[] = [
         description: 'User first name',
       },
       {
-        displayName: 'Last Name',
-        name: 'lastname',
-        type: 'string',
-        default: '',
-        description: 'User last name',
-      },
-      {
         displayName: 'Image URL',
         name: 'imageUrl',
         type: 'string',
         default: '',
         description: 'Profile image URL',
+      },
+      {
+        displayName: 'Last Name',
+        name: 'lastname',
+        type: 'string',
+        default: '',
+        description: 'User last name',
       },
       {
         displayName: 'Newsletter',

@@ -83,6 +83,26 @@ describe('Timesheet Node', () => {
       expect(options[1].value).toBe('oAuth2');
       expect(options[2].value).toBe('oAuth21');
     });
+
+    it('should show every field only for its own resource', () => {
+      const global = ['authentication', 'resource'];
+      const unscoped = node.description.properties
+        .filter((p) => !global.includes(p.name) && !p.displayOptions?.show?.resource)
+        .map((p) => p.name);
+
+      expect(unscoped).toEqual([]);
+    });
+
+    it.each(['tag', 'project', 'rate'])('should offer the team for %s create', (resource) => {
+      const additionalFields = node.description.properties.find(
+        (p) =>
+          p.name === 'additionalFields' &&
+          p.displayOptions?.show?.resource?.includes(resource) &&
+          p.displayOptions?.show?.operation?.includes('create'),
+      );
+
+      expect((additionalFields as any)?.options.map((o: any) => o.name)).toContain('teamId');
+    });
   });
 
   describe('loadOptions', () => {

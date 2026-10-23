@@ -4,10 +4,11 @@ import type {
   INodeType,
   INodeTypeDescription,
   IWebhookResponseData,
+  JsonObject,
 } from 'n8n-workflow';
+import { NodeApiError, NodeConnectionTypes, NodeOperationError } from 'n8n-workflow';
 
-import { verifyWebhookSignature } from '@timesheet/sdk';
-import type { WebhookCreateResponse } from '@timesheet/sdk';
+import { verifyWebhookSignature, type WebhookCreateResponse } from '../Timesheet/api';
 
 import { TimesheetApiClient } from '../Timesheet/helpers/TimesheetApi';
 
@@ -50,7 +51,7 @@ export class TimesheetTrigger implements INodeType {
   description: INodeTypeDescription = {
     displayName: 'Timesheet Trigger',
     name: 'timesheetTrigger',
-    icon: 'file:timesheet.svg',
+    icon: { light: 'file:../../icons/timesheet.svg', dark: 'file:../../icons/timesheet.dark.svg' },
     group: ['trigger'],
     version: 1,
     subtitle: '={{$parameter["events"].join(", ")}}',
@@ -59,7 +60,7 @@ export class TimesheetTrigger implements INodeType {
       name: 'Timesheet Trigger',
     },
     inputs: [],
-    outputs: ['main'],
+    outputs: [NodeConnectionTypes.Main],
     credentials: [
       {
         name: 'timesheetApi',
@@ -80,7 +81,7 @@ export class TimesheetTrigger implements INodeType {
         },
       },
       {
-        name: 'timesheetOAuth21Api',
+        name: 'timesheetPkceOAuth2Api',
         required: true,
         displayOptions: {
           show: {
@@ -127,36 +128,6 @@ export class TimesheetTrigger implements INodeType {
         description: 'The events to listen to',
         options: [
           {
-            name: 'Timer Start',
-            value: 'timer.start',
-            description: 'Triggered when a timer is started',
-          },
-          {
-            name: 'Timer Stop',
-            value: 'timer.stop',
-            description: 'Triggered when a timer is stopped',
-          },
-          {
-            name: 'Timer Pause',
-            value: 'timer.pause',
-            description: 'Triggered when a timer is paused',
-          },
-          {
-            name: 'Timer Resume',
-            value: 'timer.resume',
-            description: 'Triggered when a timer is resumed',
-          },
-          {
-            name: 'Task Create',
-            value: 'task.create',
-            description: 'Triggered when a task is created',
-          },
-          {
-            name: 'Task Update',
-            value: 'task.update',
-            description: 'Triggered when a task is updated',
-          },
-          {
             name: 'Project Create',
             value: 'project.create',
             description: 'Triggered when a project is created',
@@ -167,24 +138,14 @@ export class TimesheetTrigger implements INodeType {
             description: 'Triggered when a project is updated',
           },
           {
-            name: 'Team Create',
-            value: 'team.create',
-            description: 'Triggered when a team is created',
+            name: 'Rate Create',
+            value: 'rate.create',
+            description: 'Triggered when a rate is created',
           },
           {
-            name: 'Team Update',
-            value: 'team.update',
-            description: 'Triggered when a team is updated',
-          },
-          {
-            name: 'Todo Create',
-            value: 'todo.create',
-            description: 'Triggered when a todo is created',
-          },
-          {
-            name: 'Todo Update',
-            value: 'todo.update',
-            description: 'Triggered when a todo is updated',
+            name: 'Rate Update',
+            value: 'rate.update',
+            description: 'Triggered when a rate is updated',
           },
           {
             name: 'Tag Create',
@@ -197,14 +158,54 @@ export class TimesheetTrigger implements INodeType {
             description: 'Triggered when a tag is updated',
           },
           {
-            name: 'Rate Create',
-            value: 'rate.create',
-            description: 'Triggered when a rate is created',
+            name: 'Task Create',
+            value: 'task.create',
+            description: 'Triggered when a task is created',
           },
           {
-            name: 'Rate Update',
-            value: 'rate.update',
-            description: 'Triggered when a rate is updated',
+            name: 'Task Update',
+            value: 'task.update',
+            description: 'Triggered when a task is updated',
+          },
+          {
+            name: 'Team Create',
+            value: 'team.create',
+            description: 'Triggered when a team is created',
+          },
+          {
+            name: 'Team Update',
+            value: 'team.update',
+            description: 'Triggered when a team is updated',
+          },
+          {
+            name: 'Timer Pause',
+            value: 'timer.pause',
+            description: 'Triggered when a timer is paused',
+          },
+          {
+            name: 'Timer Resume',
+            value: 'timer.resume',
+            description: 'Triggered when a timer is resumed',
+          },
+          {
+            name: 'Timer Start',
+            value: 'timer.start',
+            description: 'Triggered when a timer is started',
+          },
+          {
+            name: 'Timer Stop',
+            value: 'timer.stop',
+            description: 'Triggered when a timer is stopped',
+          },
+          {
+            name: 'Todo Create',
+            value: 'todo.create',
+            description: 'Triggered when a todo is created',
+          },
+          {
+            name: 'Todo Update',
+            value: 'todo.update',
+            description: 'Triggered when a todo is updated',
           },
         ],
       },
@@ -242,8 +243,9 @@ export class TimesheetTrigger implements INodeType {
             if (webhook.target !== webhookUrl) {
               return false;
             }
-          } catch {
-            // Webhook doesn't exist anymore
+          } catch (error) {
+            // Gone or unreachable: report missing so it is registered again
+            this.logger.debug(`Timesheet webhook ${webhookId} not found`, { error });
             return false;
           }
         }
@@ -259,7 +261,7 @@ export class TimesheetTrigger implements INodeType {
       async create(this: IHookFunctions): Promise<boolean> {
         const webhookUrl = this.getNodeWebhookUrl('default');
         if (!webhookUrl) {
-          throw new Error('Webhook URL could not be determined');
+          throw new NodeOperationError(this.getNode(), 'Webhook URL could not be determined');
         }
 
         const events = this.getNodeParameter('events') as string[];
@@ -288,11 +290,13 @@ export class TimesheetTrigger implements INodeType {
             for (const webhookId of webhookIds) {
               try {
                 await client.getClient().webhooks.delete(webhookId);
-              } catch {
-                // Ignore deletion errors
+              } catch (cleanupError) {
+                this.logger.warn(`Could not remove Timesheet webhook ${webhookId}`, {
+                  error: cleanupError,
+                });
               }
             }
-            throw error;
+            throw new NodeApiError(this.getNode(), error as JsonObject);
           }
         }
 
@@ -318,8 +322,9 @@ export class TimesheetTrigger implements INodeType {
         for (const webhookId of webhookIds) {
           try {
             await client.getClient().webhooks.delete(webhookId);
-          } catch {
-            // Ignore errors if webhook is already deleted
+          } catch (error) {
+            // Usually already deleted on the Timesheet side
+            this.logger.debug(`Could not delete Timesheet webhook ${webhookId}`, { error });
           }
         }
 
@@ -331,7 +336,6 @@ export class TimesheetTrigger implements INodeType {
     },
   };
 
-  // eslint-disable-next-line @typescript-eslint/require-await
   async webhook(this: IWebhookFunctions): Promise<IWebhookResponseData> {
     const bodyData = this.getBodyData();
     const events = this.getNodeParameter('events') as string[];

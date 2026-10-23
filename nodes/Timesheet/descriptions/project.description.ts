@@ -333,32 +333,6 @@ export const projectFields: INodeProperties[] = [
     description: 'Project name or title',
   },
   {
-    displayName: 'Team',
-    name: 'teamId',
-    type: 'resourceLocator',
-    default: { mode: 'list', value: '' },
-    description:
-      'Team this project belongs to (required when teams are activated in your profile, leave empty otherwise)',
-    modes: [
-      {
-        displayName: 'From List',
-        name: 'list',
-        type: 'list',
-        placeholder: 'Select a team...',
-        typeOptions: {
-          searchListMethod: 'searchTeams',
-          searchable: true,
-        },
-      },
-      {
-        displayName: 'By ID',
-        name: 'id',
-        type: 'string',
-        placeholder: 'team_id',
-      },
-    ],
-  },
-  {
     displayName: 'Additional Fields',
     name: 'additionalFields',
     type: 'collection',
@@ -398,6 +372,32 @@ export const projectFields: INodeProperties[] = [
         type: 'boolean',
         default: false,
         description: 'Whether tasks in this project should be billable by default',
+      },
+      {
+        displayName: 'Team',
+        name: 'teamId',
+        type: 'resourceLocator',
+        default: { mode: 'list', value: '' },
+        description:
+          'Team this project belongs to (required when teams are activated in your profile, leave empty otherwise)',
+        modes: [
+          {
+            displayName: 'From List',
+            name: 'list',
+            type: 'list',
+            placeholder: 'Select a team...',
+            typeOptions: {
+              searchListMethod: 'searchTeams',
+              searchable: true,
+            },
+          },
+          {
+            displayName: 'By ID',
+            name: 'id',
+            type: 'string',
+            placeholder: 'team_id',
+          },
+        ],
       },
     ],
   },
@@ -496,6 +496,43 @@ export const projectFields: INodeProperties[] = [
         description: 'Search projects by title (partial match)',
       },
       {
+        displayName: 'Sort By',
+        name: 'sort',
+        type: 'options',
+        options: [
+          {
+            name: 'Alphabetical',
+            value: 'alpha',
+          },
+          {
+            name: 'Created Date',
+            value: 'created',
+          },
+          {
+            name: 'Duration',
+            value: 'duration',
+          },
+        ],
+        default: 'alpha',
+        description: 'Sort projects by field',
+      },
+      {
+        displayName: 'Sort Order',
+        name: 'order',
+        type: 'options',
+        options: [
+          {
+            name: 'Ascending',
+            value: 'asc',
+          },
+          {
+            name: 'Descending',
+            value: 'desc',
+          },
+        ],
+        default: 'asc',
+      },
+      {
         displayName: 'Status',
         name: 'status',
         type: 'options',
@@ -540,44 +577,6 @@ export const projectFields: INodeProperties[] = [
             placeholder: 'team_id',
           },
         ],
-      },
-      {
-        displayName: 'Sort By',
-        name: 'sort',
-        type: 'options',
-        options: [
-          {
-            name: 'Alphabetical',
-            value: 'alpha',
-          },
-          {
-            name: 'Created Date',
-            value: 'created',
-          },
-          {
-            name: 'Duration',
-            value: 'duration',
-          },
-        ],
-        default: 'alpha',
-        description: 'Sort projects by field',
-      },
-      {
-        displayName: 'Sort Order',
-        name: 'order',
-        type: 'options',
-        options: [
-          {
-            name: 'Ascending',
-            value: 'asc',
-          },
-          {
-            name: 'Descending',
-            value: 'desc',
-          },
-        ],
-        default: 'asc',
-        description: 'Sort order',
       },
     ],
   },

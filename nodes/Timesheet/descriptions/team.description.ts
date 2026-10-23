@@ -37,16 +37,16 @@ export const teamOperations: INodeProperties[] = [
         action: 'Get a team',
       },
       {
-        name: 'Get Many',
-        value: 'getMany',
-        description: 'Get many teams',
-        action: 'Get many teams',
-      },
-      {
         name: 'Get Colleagues',
         value: 'getColleagues',
         description: 'Get colleagues across all teams',
         action: 'Get colleagues',
+      },
+      {
+        name: 'Get Many',
+        value: 'getMany',
+        description: 'Get many teams',
+        action: 'Get many teams',
       },
       {
         name: 'Get Many Members',
@@ -55,16 +55,16 @@ export const teamOperations: INodeProperties[] = [
         action: 'Get many team members',
       },
       {
-        name: 'Get Member Status',
-        value: 'getMemberStatus',
-        description: 'Get member activity status filtered by organization, team, or project',
-        action: 'Get member status',
-      },
-      {
         name: 'Get Member',
         value: 'getMember',
         description: 'Get a team member',
         action: 'Get a team member',
+      },
+      {
+        name: 'Get Member Status',
+        value: 'getMemberStatus',
+        description: 'Get member activity status filtered by organization, team, or project',
+        action: 'Get member status',
       },
       {
         name: 'Remove Invited Member',

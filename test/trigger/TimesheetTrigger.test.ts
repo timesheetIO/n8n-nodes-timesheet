@@ -34,6 +34,8 @@ describe('TimesheetTrigger', () => {
 
     // Mock IHookFunctions context
     mockHookContext = {
+      getNode: vi.fn(() => ({ name: 'Timesheet Trigger' })) as any,
+      logger: { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() },
       getNodeParameter: vi.fn(),
       getWorkflowStaticData: vi.fn(() => webhookData) as any,
       getNodeWebhookUrl: vi.fn(() => 'https://n8n.example.com/webhook/test'),

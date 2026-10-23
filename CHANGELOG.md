@@ -8,20 +8,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.2.1] - 2026-09-01
 
 ### Changed
-- Signature verification now calls `verifyWebhookSignature` from `@timesheet/sdk` (raised to
-  `^1.3.1`) instead of the local HMAC copy 1.2.0 shipped. Behaviour is unchanged: same signed
-  material, same five minute replay window, same constant-time comparison. What remains in the
-  node is only the n8n-specific part, reading the raw body off the request and trying each
-  stored secret. This removes the risk of the two implementations drifting.
-- Dropped the local `CreatedWebhook` type. `webhooks.create()` is typed as
-  `WebhookCreateResponse` in the SDK now, so the casts in the trigger and the Webhook resource
-  are gone. The `if (webhook.secret)` guard stays deliberately, since a server predating
-  per-webhook secrets omits the field regardless of the type.
-- Package metadata for npm: `homepage` now points at `https://timesheet.io/en`, and `author` is
-  normalized to the `timesheet.io <support@timesheet.io>` string form used by every other
-  Timesheet package.
+- **No runtime dependencies, as n8n Cloud verification requires.** The node no longer depends
+  on `@timesheet/sdk` (and through it axios, dayjs and jsonwebtoken). The SDK's resources and
+  models are ported into `nodes/Timesheet/api`, and every request goes through n8n's
+  `httpRequestWithAuthentication`. Endpoints and payloads are unchanged.
+- OAuth2 access tokens are now refreshed by n8n when they expire. The node used to read the
+  stored token directly, so requests failed once it expired.
+- Dropdowns and resource lookups use the selected authentication. They used to require an API
+  key credential.
+- API failures arrive as n8n errors carrying the HTTP status. The friendly 401, 403, 429 and 400
+  messages are unchanged.
+- The node no longer retries 502, 503 and 504 responses internally. Use n8n's Retry On Fail
+  setting instead.
+- Webhook signature verification uses the SDK's `verifyWebhookSignature`, ported with the rest of
+  the client. Behaviour is unchanged: same signed material, same five minute replay window, same
+  constant-time comparison. `webhooks.create()` is typed as `WebhookCreateResponse`, so the local
+  `CreatedWebhook` type and its casts are gone. The `if (webhook.secret)` guard stays
+  deliberately, since a server predating per-webhook secrets omits the field.
+- Built and linted with the n8n node CLI (`n8n-node build`, `n8n-node lint`, ESLint 9). Icons
+  moved to `icons/` with light and dark variants, the credentials have icons, the Timesheet node
+  is usable as an AI agent tool, and option lists are alphabetized as n8n's rules require.
+- Package metadata for npm: `homepage` now points at `https://timesheet.io/en`. `author` stays an
+  object, since n8n's package checks require `author.name`.
 - Copyright reassigned from `Timesheet.io` to `Timesheet - Mobile Time Tracking OG`, the
   registered company. The license itself is unchanged (MIT).
+
+### Fixed
+- The **OAuth 2.1 (PKCE)** authentication option works. It showed its own credential but asked
+  for the plain OAuth2 one at run time. The credential is renamed to **Timesheet PKCE OAuth2 API**
+  (`timesheetPkceOAuth2Api`) because n8n requires OAuth2 credential names to end in `OAuth2Api`.
+- Webhook lifecycle errors in the trigger are logged instead of silently dropped.
+- Creating a tag, project or rate works for accounts with teams activated. The **Team** field
+  sat outside **Additional Fields**, so it was never sent (the API answered "Missing properties")
+  and it showed up on every operation of every resource. It now lives in **Additional Fields** of
+  each create operation.
 
 ## [1.2.0] - 2026-08-06
 
